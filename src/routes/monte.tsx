@@ -433,6 +433,37 @@ function MontePage() {
         <Link to="/products" className="tech link-underline text-xs font-bold text-foreground">
           PREFERE UMA PEÇA PRONTA? VER A LOJA →
         </Link>
+        {/* Crédito obrigatório da licença CC-BY 4.0 do modelo 3D */}
+        <p className="mx-auto mt-4 max-w-[60ch] text-[0.65rem] leading-relaxed text-muted-foreground">
+          Modelo 3D base:{" "}
+          <a
+            href="https://sketchfab.com/3d-models/tshirt-5a21282b2e454d1696547148f617d3d0"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-foreground"
+          >
+            &ldquo;Tshirt&rdquo;
+          </a>{" "}
+          por{" "}
+          <a
+            href="https://sketchfab.com/Tabbuso"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-foreground"
+          >
+            Tabbuso
+          </a>
+          , licença{" "}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-foreground"
+          >
+            CC-BY 4.0
+          </a>{" "}
+          (adaptado).
+        </p>
       </div>
 
       <SizeGuideModal isOpen={sizeGuide} onClose={() => setSizeGuide(false)} />

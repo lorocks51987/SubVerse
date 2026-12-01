@@ -36,25 +36,26 @@ export type Placement = {
   price: number;
 };
 
+// Posições no espaço do modelo normalizado (altura 2.05, centro na origem).
 export const PLACEMENTS: Placement[] = [
-  { id: "peito", name: "Peito", side: "front", position: [0.3, 0.62], size: 0.22, price: 15 },
+  { id: "peito", name: "Peito", side: "front", position: [0.33, 0.6], size: 0.19, price: 15 },
   {
     id: "frente",
     name: "Frente centro",
     side: "front",
-    position: [0, 0.22],
-    size: 0.68,
+    position: [0, 0.04],
+    size: 0.66,
     price: 30,
   },
-  { id: "costas", name: "Costas", side: "back", position: [0, 0.18], size: 0.82, price: 35 },
-  { id: "nuca", name: "Nuca", side: "back", position: [0, 0.8], size: 0.16, price: 10 },
+  { id: "costas", name: "Costas", side: "back", position: [0, 0.1], size: 0.85, price: 35 },
+  { id: "nuca", name: "Nuca", side: "back", position: [0, 0.78], size: 0.15, price: 10 },
   {
     id: "manga",
     name: "Manga",
     side: "sleeve",
-    position: [0.83, 0.62],
-    size: 0.17,
-    angle: -35,
+    position: [0.77, 0.73],
+    size: 0.14,
+    angle: -20,
     price: 12,
   },
 ];

@@ -1,10 +1,9 @@
 /**
  * SUBVERSE — Cena 3D do "Monte sua peça" (protótipo).
  *
- * A camiseta é gerada no código (silhueta oversized extrudada com bordas
- * arredondadas). Quando houver o modelo real (.glb) do corte da marca, basta
- * trocar `TeeBody` por um <primitive> carregado com useGLTF — os decals
- * continuam funcionando do mesmo jeito.
+ * Usa um modelo 3D real de camiseta (public/models/tshirt.glb). Para trocar
+ * pelo corte da SubVerse, basta substituir o arquivo e ajustar WIDEN e as
+ * posições em data/customizer.ts — as estampas são projetadas na superfície.
  *
  * Carregado sob demanda (React.lazy) só na rota /monte: three.js não pesa o
  * resto do site.
@@ -15,6 +14,7 @@ import {
   CameraControlsImpl,
   ContactShadows,
   Decal,
+  useGLTF,
   useTexture,
 } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -29,61 +29,57 @@ import {
   type TeeConfig,
 } from "@/data/customizer";
 
-/* ───────────────────────────── geometria da peça ─────────────────────────── */
+/* ─────────────────────────────── modelo 3D ───────────────────────────────── */
 
-const FRONT_Z = 0.111; // face da frente (depth/2 + bevel)
+// Modelo base: "Tshirt" por Tabbuso (Sketchfab), licença CC-BY 4.0.
+// Otimizado com gltf-transform (373k → 45k triângulos, 10,9 MB → 216 KB, meshopt).
+const MODEL_URL = "/models/tshirt.glb";
+const TARGET_HEIGHT = 2.05;
+/** O modelo tem corte regular; alargamos para aproximar o oversized da SubVerse. */
+const WIDEN = 1.35;
 
-function createTeeGeometry() {
-  const s = new THREE.Shape();
-  s.moveTo(0.22, 1.04);
-  s.quadraticCurveTo(0.42, 1.02, 0.62, 0.96); // ombro caído
-  s.lineTo(1.08, 0.64); // topo da manga
-  s.lineTo(0.91, 0.395); // punho
-  s.lineTo(0.66, 0.57); // baixo da manga
-  s.quadraticCurveTo(0.64, 0.55, 0.64, 0.46); // axila
-  s.lineTo(0.64, -0.98); // lateral reta (boxy)
-  s.lineTo(-0.64, -0.98); // barra
-  s.lineTo(-0.64, 0.46);
-  s.quadraticCurveTo(-0.64, 0.55, -0.66, 0.57);
-  s.lineTo(-0.91, 0.395);
-  s.lineTo(-1.08, 0.64);
-  s.lineTo(-0.62, 0.96);
-  s.quadraticCurveTo(-0.42, 1.02, -0.22, 1.04);
-  s.absarc(0, 1.04, 0.22, Math.PI, 2 * Math.PI, false); // decote
+/** Carrega o modelo, copia para uma geometria só e normaliza posição/escala. */
+function useTeeGeometry() {
+  // sem Draco (não baixa decoder de CDN), com meshopt (decoder embutido)
+  const { scene } = useGLTF(MODEL_URL, false, true);
+  return useMemo(() => {
+    scene.updateMatrixWorld(true);
+    let source: THREE.Mesh | undefined;
+    scene.traverse((o) => {
+      if (!source && (o as THREE.Mesh).isMesh) source = o as THREE.Mesh;
+    });
+    if (!source) throw new Error("Modelo da camiseta sem malha");
 
-  const g = new THREE.ExtrudeGeometry(s, {
-    depth: 0.1,
-    bevelEnabled: true,
-    bevelThickness: 0.061,
-    bevelSize: 0.045,
-    bevelSegments: 10,
-    curveSegments: 48,
-  });
-  g.translate(0, 0, -0.05);
-  g.computeVertexNormals();
-  return g;
+    // Atributos vêm quantizados (int16 normalizado); copiamos para float
+    const g = new THREE.BufferGeometry();
+    for (const name of ["position", "normal"] as const) {
+      const a = source.geometry.getAttribute(name);
+      const out = new Float32Array(a.count * 3);
+      for (let k = 0; k < a.count; k++) {
+        out[k * 3] = a.getX(k);
+        out[k * 3 + 1] = a.getY(k);
+        out[k * 3 + 2] = a.getZ(k);
+      }
+      g.setAttribute(name, new THREE.BufferAttribute(out, 3));
+    }
+    if (source.geometry.index) g.setIndex(source.geometry.index.clone());
+    g.applyMatrix4(source.matrixWorld);
+
+    g.computeBoundingBox();
+    const box = g.boundingBox!;
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const s = TARGET_HEIGHT / size.y;
+    g.translate(-center.x, -center.y, -center.z);
+    g.scale(s * WIDEN, s, s);
+    g.computeVertexNormals();
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    return g;
+  }, [scene]);
 }
 
-/** Textura de malha (ruído fino) usada como relevo do tecido. */
-function createKnitTexture() {
-  const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d")!;
-  const img = ctx.createImageData(size, size);
-  for (let i = 0; i < size * size; i++) {
-    const x = i % size;
-    const rib = Math.sin(x * 1.6) * 18; // nervuras verticais sutis
-    const v = 128 + rib + (Math.random() - 0.5) * 70;
-    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
-    img.data[i * 4 + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(5, 5);
-  return tex;
-}
+useGLTF.preload(MODEL_URL, false, true);
 
 /** Letreiro SUBVERSE desenhado em canvas (estampa provisória). */
 function createWordmarkTexture() {
@@ -104,31 +100,59 @@ function createWordmarkTexture() {
 
 /* ───────────────────────────────── decals ────────────────────────────────── */
 
-function decalTransform(p: Placement, art: PrintArt, scale: number) {
+const SLEEVE_AZIMUTH = 0.65;
+const raycaster = new THREE.Raycaster();
+
+/**
+ * Acha o ponto da superfície onde a estampa encosta: dispara um raio na
+ * direção de onde a câmera olha aquele lado e orienta a estampa pela
+ * normal do tecido (mantendo "em pé").
+ */
+function surfaceTransform(target: THREE.Mesh, p: Placement, art: PrintArt, scale: number) {
+  const [x, y] = p.position;
+  let dir: THREE.Vector3;
+  if (p.side === "back") dir = new THREE.Vector3(0, 0, 1);
+  else if (p.side === "sleeve")
+    dir = new THREE.Vector3(-Math.sin(SLEEVE_AZIMUTH), 0, -Math.cos(SLEEVE_AZIMUTH));
+  else dir = new THREE.Vector3(0, 0, -1);
+
+  const origin = new THREE.Vector3(p.side === "back" ? -x : x, y, 0).addScaledVector(dir, -5);
+  raycaster.set(origin, dir);
+  const hit = raycaster.intersectObject(target, false)[0];
+  if (!hit?.face) return null;
+
+  const normal = hit.face.normal.clone();
+  if (normal.dot(dir) > 0) normal.negate(); // normal voltada para fora (para a câmera)
+  const m = new THREE.Matrix4().lookAt(
+    hit.point.clone().add(normal),
+    hit.point,
+    new THREE.Vector3(0, 1, 0),
+  );
+  const q = new THREE.Quaternion().setFromRotationMatrix(m);
+  q.multiply(
+    new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 0, 1),
+      THREE.MathUtils.degToRad(p.angle ?? 0),
+    ),
+  );
+
   const w = p.size * scale;
-  const h = w * art.aspect;
-  const angle = THREE.MathUtils.degToRad(p.angle ?? 0);
-  if (p.side === "back") {
-    return {
-      position: [-p.position[0], p.position[1], -FRONT_Z] as [number, number, number],
-      rotation: [0, Math.PI, -angle] as [number, number, number],
-      scale: [w, h, 0.3] as [number, number, number],
-    };
-  }
   return {
-    position: [p.position[0], p.position[1], FRONT_Z] as [number, number, number],
-    rotation: [0, 0, angle] as [number, number, number],
-    scale: [w, h, 0.3] as [number, number, number],
+    position: hit.point,
+    rotation: new THREE.Euler().setFromQuaternion(q),
+    scale: new THREE.Vector3(w, w * art.aspect, p.side === "sleeve" ? 0.16 : 0.32),
   };
 }
 
 function PrintDecal({
+  target,
   placementId,
   printId,
   scale,
   ink,
   textures,
 }: {
+  target: THREE.Mesh;
   placementId: PlacementId;
   printId: string;
   scale: number;
@@ -138,7 +162,11 @@ function PrintDecal({
   const placement = PLACEMENTS.find((p) => p.id === placementId)!;
   const art = PRINTS.find((p) => p.id === printId)!;
   const map = textures[art.id] ?? null;
-  const t = decalTransform(placement, art, scale);
+  const t = useMemo(
+    () => surfaceTransform(target, placement, art, scale),
+    [target, placement, art, scale],
+  );
+  if (!t) return null;
   return (
     <Decal position={t.position} rotation={t.rotation} scale={t.scale}>
       <meshStandardMaterial
@@ -157,8 +185,9 @@ function PrintDecal({
 /* ──────────────────────────────── a camiseta ─────────────────────────────── */
 
 function Tee({ config }: { config: TeeConfig }) {
-  const geometry = useMemo(createTeeGeometry, []);
-  const knit = useMemo(createKnitTexture, []);
+  const geometry = useTeeGeometry();
+  // Malha "sonda" só para os raios das estampas (mesma geometria da peça)
+  const probe = useMemo(() => new THREE.Mesh(geometry), [geometry]);
   const wordmark = useMemo(createWordmarkTexture, []);
   const imageUrls = PRINTS.filter((p) => p.src !== "wordmark").map((p) => p.src);
   const loaded = useTexture(imageUrls);
@@ -184,40 +213,26 @@ function Tee({ config }: { config: TeeConfig }) {
   }, [loaded, wordmark]);
 
   const color = TEE_COLORS.find((c) => c.id === config.colorId)?.hex ?? "#141414";
-  const ribColor = useMemo(() => new THREE.Color(color).multiplyScalar(0.82), [color]);
 
   return (
-    <group position={[0, -0.02, 0]}>
-      <mesh geometry={geometry} castShadow receiveShadow>
-        <meshStandardMaterial
-          color={color}
-          roughness={0.93}
-          metalness={0}
-          bumpMap={knit}
-          bumpScale={0.35}
-        />
-        {(Object.keys(config.prints) as PlacementId[]).map((id) => {
-          const print = config.prints[id];
-          if (!print) return null;
-          return (
-            <PrintDecal
-              key={`${id}-${print.printId}`}
-              placementId={id}
-              printId={print.printId}
-              scale={print.scale}
-              ink={config.ink}
-              textures={textures}
-            />
-          );
-        })}
-      </mesh>
-
-      {/* Gola canelada */}
-      <mesh position={[0, 1.04, 0]} rotation={[0, 0, Math.PI]} scale={[1, 1, 2.7]}>
-        <torusGeometry args={[0.222, 0.05, 20, 72, Math.PI]} />
-        <meshStandardMaterial color={ribColor} roughness={0.95} bumpMap={knit} bumpScale={0.5} />
-      </mesh>
-    </group>
+    <mesh geometry={geometry}>
+      <meshStandardMaterial color={color} roughness={0.92} metalness={0} side={THREE.DoubleSide} />
+      {(Object.keys(config.prints) as PlacementId[]).map((id) => {
+        const print = config.prints[id];
+        if (!print) return null;
+        return (
+          <PrintDecal
+            key={`${id}-${print.printId}`}
+            target={probe}
+            placementId={id}
+            printId={print.printId}
+            scale={print.scale}
+            ink={config.ink}
+            textures={textures}
+          />
+        );
+      })}
+    </mesh>
   );
 }
 
@@ -231,7 +246,11 @@ function useFitDistance(controls: React.RefObject<CameraControlsImpl | null>) {
   }, [width, controls]);
 }
 
-const AZIMUTH: Record<Placement["side"], number> = { front: 0, back: Math.PI, sleeve: 0.65 };
+const AZIMUTH: Record<Placement["side"], number> = {
+  front: 0,
+  back: Math.PI,
+  sleeve: SLEEVE_AZIMUTH,
+};
 
 function Rig({ focus }: { focus: { side: Placement["side"]; nonce: number } | null }) {
   const controls = useRef<CameraControlsImpl>(null);
@@ -300,7 +319,7 @@ export default function TeeScene({
       <Suspense fallback={null}>
         <Tee config={config} />
       </Suspense>
-      <ContactShadows position={[0, -1.12, 0]} opacity={0.45} scale={4} blur={2.6} far={2.2} />
+      <ContactShadows position={[0, -1.08, 0]} opacity={0.45} scale={4} blur={2.6} far={2.2} />
       {autoRotate ? <Rig focus={focus} /> : <StaticRig focus={focus} />}
     </Canvas>
   );
