@@ -65,18 +65,23 @@ function Home() {
 
       <ProductsGallery />
 
-      <Pinned id="manifesto" height="340vh" className="border-t border-border/40">
+      <Pinned
+        id="manifesto"
+        height="340vh"
+        mobileHeight="250vh"
+        className="border-t border-border/40"
+      >
         {(progress) => <ManifestoScene progress={progress} />}
       </Pinned>
 
-      <Pinned id="drop" height="260vh">
+      <Pinned id="drop" height="260vh" mobileHeight="190vh">
         {(progress) => <DropScene progress={progress} />}
       </Pinned>
 
       {/* Peças do próximo drop (Em breve) */}
-      <section className="border-t border-border/40 px-5 py-20 md:px-8 md:py-28">
+      <section className="border-t border-border/40 px-5 py-14 md:px-8 md:py-28">
         <div className="mx-auto max-w-[1600px]">
-          <div className="flex flex-col justify-between gap-4 border-b border-border/40 pb-8 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-4 border-b border-border/40 pb-6 sm:flex-row sm:pb-8 sm:items-end">
             <div>
               <span className="tech inline-flex items-center gap-2 font-mono text-xs">
                 <span className="whitespace-nowrap bg-foreground px-2 py-0.5 font-bold text-background">
@@ -99,7 +104,7 @@ function Home() {
               VER NARRATIVA DO DROP →
             </Link>
           </div>
-          <div className="mt-10 md:mt-14">
+          <div className="mt-6 md:mt-14">
             <ProductDropShowcase
               pieces={pieces}
               onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
@@ -133,60 +138,45 @@ function Hero() {
   const ref = useRef<HTMLElement>(null);
   const scrollYProgress = useScrollProgress({ target: ref, offset: ["start start", "end end"] });
 
-  // Zoom do Ouroboros: gira e cresce a partir do centro até "atravessar" o anel
-  const ringScale = useTransform(scrollYProgress, [0, 0.6, 1], reduce ? [1, 1, 1] : [1, 2, 4.5]);
-  const ringRotate = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 320]);
-  const ringOpacity = useTransform(scrollYProgress, [0, 0.7, 0.96], [0.85, 0.8, 0]);
-  const photoScale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [1.18, 1]);
-  const photoOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.22, 0.32, 0]);
-  const titleSpacing = useTransform(
+  // Hero original da SubVerse:
+  // Fase 1 (0 → 0.65): Ouroboros cresce e gira suavemente, texto 100% visível
+  // Fase 2 (0.65 → 1): dissolução gradual ao chegar na próxima seção
+  const ringScale = useTransform(
     scrollYProgress,
-    [0, 1],
-    reduce ? ["0em", "0em"] : ["0em", "0.18em"],
+    [0, 0.65, 1],
+    reduce ? [1, 1, 1] : [1, 1.25, 1.38],
   );
-  const titleY = useTransform(scrollYProgress, [0, 0.5, 0.8], reduce ? [0, 0, 0] : [0, 0, -60]);
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.5, 0.75], [1, 1, 0]);
-  const metaOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
+  const ringRotate = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 60]);
+  const ringOpacity = useTransform(scrollYProgress, [0, 0.65, 1], [0.75, 0.55, 0]);
+  const titleY = useTransform(scrollYProgress, [0, 0.65, 1], reduce ? [0, 0, 0] : [0, 0, -28]);
+  const titleOpacity = useTransform(scrollYProgress, [0, 0.6, 1], [1, 1, 0]);
 
   // Parallax sutil com o mouse (desktop)
-  const mx = useSpring(0, { stiffness: 40, damping: 25 });
-  const my = useSpring(0, { stiffness: 40, damping: 25 });
+  const mx = useSpring(0, { stiffness: 35, damping: 28 });
+  const my = useSpring(0, { stiffness: 35, damping: 28 });
   useEffect(() => {
     if (reduce || window.matchMedia("(pointer: coarse)").matches) return;
     const onMove = (e: MouseEvent) => {
-      mx.set((e.clientX / window.innerWidth - 0.5) * 18);
-      my.set((e.clientY / window.innerHeight - 0.5) * 18);
+      mx.set((e.clientX / window.innerWidth - 0.5) * 12);
+      my.set((e.clientY / window.innerHeight - 0.5) * 12);
     };
     window.addEventListener("mousemove", onMove, { passive: true });
     return () => window.removeEventListener("mousemove", onMove);
   }, [reduce, mx, my]);
 
   return (
-    <section id="inicio" ref={ref} className="relative h-[220vh]">
+    <section id="inicio" ref={ref} className="relative h-[200vh]">
       <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-5">
-        {/* Foto editorial ao fundo */}
-        <motion.img
-          src={heroEditorial}
-          alt=""
-          aria-hidden="true"
-          style={{ scale: photoScale, opacity: photoOpacity }}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover grayscale contrast-125"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/70 via-background/30 to-background" />
-
-        {/* Ouroboros */}
+        {/* Ouroboros — protagonista do hero */}
         <motion.div
           style={{ scale: ringScale, rotate: ringRotate, opacity: ringOpacity, x: mx, y: my }}
           className="pointer-events-none absolute left-1/2 top-1/2 h-[78vmin] w-[78vmin] -translate-x-1/2 -translate-y-1/2 will-change-transform"
         >
-          {/* Gira sozinha o tempo todo; o scroll acelera o giro e dá zoom para dentro do anel */}
-          <div className="h-full w-full animate-[spin_36s_linear_infinite] motion-reduce:animate-none">
-            <Ouroboros
-              variant="intact"
-              className="h-full w-full text-foreground"
-              strokeWidth={0.75}
-            />
-          </div>
+          <Ouroboros
+            variant="intact"
+            className="h-full w-full text-foreground"
+            strokeWidth={0.75}
+          />
         </motion.div>
 
         {/* Título */}
@@ -196,7 +186,6 @@ function Hero() {
         >
           <motion.h1
             aria-label="SUBVERSE"
-            style={{ letterSpacing: titleSpacing }}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.9, ease: EASE_EDITORIAL }}
@@ -213,19 +202,22 @@ function Hero() {
               loop={false}
             />
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 0.9, ease: EASE_EDITORIAL }}
-            className="tech mt-6 border border-border/60 bg-neutral-950/80 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.22em] text-foreground sm:text-sm"
-          >
-            Para os que não se encaixam.
-          </motion.p>
-
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.05, duration: 0.9, ease: EASE_EDITORIAL }}
+            transition={{ delay: 0.45, duration: 0.85, ease: EASE_EDITORIAL }}
+            className="mt-6 inline-flex items-center border border-border/60 bg-neutral-950/90 px-4 py-1.5"
+          >
+            <p className="tech font-mono text-xs font-bold uppercase tracking-[0.22em] text-foreground sm:text-sm md:text-base">
+              Para os que não se encaixam.
+            </p>
+          </motion.div>
+
+          {/* Caminho direto para as peças */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.75, duration: 0.85, ease: EASE_EDITORIAL }}
             className="mt-10"
           >
             <Magnetic strength={0.35}>
@@ -243,25 +235,14 @@ function Hero() {
           </motion.div>
         </motion.div>
 
-        {/* Moldura editorial nos cantos */}
+        {/* Indicador de scroll */}
         <motion.div
-          style={{ opacity: metaOpacity }}
-          className="tech pointer-events-none absolute inset-x-5 bottom-6 flex items-end justify-between font-mono text-[0.6rem] text-muted-foreground md:inset-x-8 md:bottom-8 md:text-[0.65rem]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.2, duration: 0.9 }}
+          className="pointer-events-none absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)] sm:bottom-10"
         >
-          <span>
-            SÃO PAULO — BR
-            <br />
-            STREETWEAR UNDERGROUND
-          </span>
-          <span className="flex flex-col items-center gap-2">
-            ROLE
-            <span className="h-8 w-px animate-pulse bg-gradient-to-b from-foreground/70 to-transparent" />
-          </span>
-          <span className="text-right">
-            DROP 001 — MOLDADOS
-            <br />
-            EM BREVE
-          </span>
+          <div className="h-5 w-px animate-pulse bg-gradient-to-b from-foreground/60 to-transparent" />
         </motion.div>
       </div>
     </section>
@@ -381,24 +362,23 @@ function GalleryCard({ product, index }: { product: Product; index: number }) {
 /* ───────────────────────────── MANIFESTO (PINNED SCRUB) ─────────────────────────── */
 
 function ManifestoScene({ progress }: { progress: MotionValue<number> }) {
-  // Cortes secos: cada frase liga/desliga de uma vez, sem fade.
-  const cut =
-    (on: number, off = 2) =>
-    (v: number) =>
-      v >= on && v < off ? 1 : 0;
-  const lineAOpacity = useTransform(progress, cut(0, 0.34));
-  const lineBOpacity = useTransform(progress, cut(0.34, 0.68));
-  // O axioma entra numa placa branca que sobe cobrindo a tela
-  const panelClip = useTransform(
-    progress,
-    [0.66, 0.74],
-    ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"],
-  );
-  const step = useTransform(progress, (v): string => (v < 0.34 ? "01" : v < 0.68 ? "02" : "03"));
-  const bar = useTransform(progress, [0, 1], [0, 1]);
+  // Frase 1: surge palavra por palavra e sai deslizando para cima
+  const lineAOpacity = useTransform(progress, [0, 0.3, 0.38], [1, 1, 0]);
+  const lineAY = useTransform(progress, [0.3, 0.38], ["-50%", "-75%"]);
+  const lineARule = useTransform(progress, [0, 0.08], [0, 1]);
+  // Frase 2: entra pela direita, como no manifesto original
+  const lineBOpacity = useTransform(progress, [0.34, 0.4, 0.64, 0.72], [0, 1, 1, 0]);
+  const lineBY = useTransform(progress, [0.34, 0.4, 0.64, 0.72], ["-35%", "-50%", "-50%", "-75%"]);
+  const lineBRule = useTransform(progress, [0.36, 0.44], [0, 1]);
+  // Axioma: Ouroboros girando ao lado do texto
+  const axiomOpacity = useTransform(progress, [0.7, 0.8], [0, 1]);
+  const axiomY = useTransform(progress, [0.7, 0.82], ["-40%", "-50%"]);
+  const ringRotate = useTransform(progress, [0.7, 1], [-90, 90]);
+  const ringScale = useTransform(progress, [0.7, 0.85], [0.7, 1]);
+  const step = useTransform(progress, (v): string => (v < 0.36 ? "01" : v < 0.7 ? "02" : "03"));
 
   const lineClass =
-    "absolute inset-x-0 top-1/2 max-w-6xl -translate-y-1/2 font-display text-5xl uppercase leading-[0.88] tracking-tight text-foreground sm:text-7xl md:text-8xl lg:text-[9rem]";
+    "font-display text-5xl leading-[0.9] text-foreground sm:text-7xl md:text-8xl lg:text-[8rem]";
 
   return (
     <div className="relative h-full px-5 md:px-8">
@@ -413,58 +393,85 @@ function ManifestoScene({ progress }: { progress: MotionValue<number> }) {
         <span className="hidden sm:inline">SUBVERSE — POSTULADO</span>
       </div>
 
-      <div className="relative mx-auto h-full w-full max-w-[1600px] xl:pr-24">
-        <motion.p style={{ opacity: lineAOpacity }} className={lineClass}>
-          <ScrubWords
-            hard
-            text="Você foi ensinado a caber."
-            progress={progress}
-            range={[0.03, 0.24]}
+      <div className="relative mx-auto h-full w-full max-w-[1600px] xl:pr-44">
+        {/* 01 — O molde */}
+        <motion.div
+          style={{ opacity: lineAOpacity, y: lineAY }}
+          className="absolute inset-x-0 top-1/2 max-w-5xl"
+        >
+          <motion.span
+            style={{ scaleX: lineARule }}
+            className="mb-6 block h-px w-16 origin-left bg-foreground/60"
           />
-        </motion.p>
-        <motion.p style={{ opacity: lineBOpacity }} className={lineClass}>
-          <ScrubWords
-            hard
-            text="Mas nem todo mundo foi feito para caber."
-            progress={progress}
-            range={[0.36, 0.6]}
+          <p className={lineClass}>
+            <ScrubWords
+              text="Você foi ensinado a caber."
+              progress={progress}
+              range={[0.02, 0.24]}
+            />
+            <span className="animate-pulse font-light text-foreground/70">_</span>
+          </p>
+        </motion.div>
+
+        {/* 02 — A ruptura */}
+        <motion.div
+          style={{ opacity: lineBOpacity, y: lineBY }}
+          className="absolute inset-x-0 top-1/2 ml-auto max-w-5xl text-right"
+        >
+          <motion.span
+            style={{ scaleX: lineBRule }}
+            className="mb-6 ml-auto block h-px w-16 origin-right bg-foreground/60"
           />
-        </motion.p>
-      </div>
+          <p className={lineClass}>
+            <ScrubWords
+              text="Mas nem todo mundo foi feito para caber."
+              progress={progress}
+              range={[0.4, 0.62]}
+            />
+          </p>
+        </motion.div>
 
-      {/* Barra de progresso seca no rodapé */}
-      <div className="absolute inset-x-5 bottom-8 h-px bg-border md:inset-x-8">
-        <motion.div style={{ scaleX: bar }} className="h-full origin-left bg-foreground" />
-      </div>
-
-      {/* Placa branca com o axioma */}
-      <motion.div
-        style={{ clipPath: panelClip }}
-        className="absolute inset-0 flex flex-col justify-center bg-foreground px-5 text-background md:px-8"
-      >
-        <div className="tech absolute inset-x-5 top-24 flex items-center justify-between font-mono text-xs md:inset-x-8">
-          <span className="flex items-center gap-3">
-            MANIFESTO
-            <span className="h-px w-10 bg-background/40" />
-            <span className="font-bold">03</span>
-            <span className="opacity-60">/ 03</span>
-          </span>
-          <span className="hidden sm:inline">SUBVERSE — POSTULADO</span>
-        </div>
-        <div className="mx-auto w-full max-w-[1600px] pt-16 xl:pr-24">
-          <h2 className="max-w-6xl font-display text-[2.6rem] uppercase leading-[0.9] tracking-tight sm:text-6xl md:text-7xl lg:text-[6.5rem]">
-            Não é sobre o que você veste.
-            <span className="mt-3 block opacity-45">É sobre o que você se torna.</span>
-          </h2>
-          <Link
-            to="/manifesto"
-            data-cursor="LER"
-            className="tech mt-10 inline-flex min-h-[48px] items-center border border-background bg-background px-6 text-xs font-bold tracking-wider text-foreground transition-colors hover:bg-foreground hover:text-background"
+        {/* 03 — O axioma */}
+        <motion.div
+          style={{ opacity: axiomOpacity, y: axiomY }}
+          className="absolute inset-x-0 top-1/2 flex flex-col items-start gap-8 border-t border-border/40 pt-10 md:flex-row md:items-center md:gap-16"
+        >
+          <motion.div
+            style={{ rotate: ringRotate, scale: ringScale }}
+            className="h-20 w-20 shrink-0 md:h-32 md:w-32"
           >
-            LER O MANIFESTO COMPLETO →
-          </Link>
-        </div>
-      </motion.div>
+            <Ouroboros variant="intact" className="h-full w-full text-foreground/85" />
+          </motion.div>
+          <div className="space-y-6">
+            <h2 className="display-lg text-4xl leading-[0.98] sm:text-5xl md:text-7xl">
+              <ScrubWords
+                text="Não é sobre o que você veste."
+                progress={progress}
+                range={[0.74, 0.84]}
+                className="block text-foreground"
+              />
+              <ScrubWords
+                text="É sobre o que você se torna."
+                progress={progress}
+                range={[0.82, 0.92]}
+                className="mt-2 block text-muted-foreground"
+              />
+            </h2>
+            <Link
+              to="/manifesto"
+              data-cursor="LER"
+              className="tech link-underline inline-block text-xs font-bold text-foreground transition-transform duration-300 hover:translate-x-1"
+            >
+              LER O MANIFESTO COMPLETO →
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Barra de progresso no rodapé */}
+      <div className="absolute inset-x-5 bottom-8 h-px bg-border md:inset-x-8">
+        <motion.div style={{ scaleX: progress }} className="h-full origin-left bg-foreground/80" />
+      </div>
     </div>
   );
 }
@@ -551,9 +558,9 @@ function CycleSection() {
   return (
     <section
       id="ciclo"
-      className="border-t border-border/40 bg-neutral-950 px-5 py-24 md:px-8 md:py-36"
+      className="border-t border-border/40 bg-neutral-950 px-5 py-16 md:px-8 md:py-36"
     >
-      <div className="mx-auto grid max-w-[1600px] items-center gap-12 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-[1600px] items-center gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="space-y-6 lg:col-span-7">
           <span className="tech block font-mono text-xs text-muted-foreground">REGRA DO CICLO</span>
           <SplitReveal
@@ -616,9 +623,9 @@ const PORTALS = [
 function UniversePortal() {
   const photo = currentProducts[1]?.images[0]?.src ?? heroEditorial;
   return (
-    <section id="universo" className="border-t border-border/40 px-5 py-24 md:px-8 md:py-36">
+    <section id="universo" className="border-t border-border/40 px-5 py-16 md:px-8 md:py-36">
       <div className="mx-auto max-w-[1600px]">
-        <div className="grid items-center gap-12 md:grid-cols-12">
+        <div className="grid items-center gap-8 md:grid-cols-12 md:gap-12">
           <div className="space-y-5 md:col-span-6">
             <span className="tech block font-mono text-xs text-muted-foreground">
               CÓDIGO DE RECONHECIMENTO
@@ -647,20 +654,20 @@ function UniversePortal() {
             <ParallaxImage
               src={photo}
               alt="SubVerse na rua"
-              className="aspect-[4/5] w-full bg-neutral-950"
+              className="aspect-[4/3] w-full bg-neutral-950 md:aspect-[4/5]"
               imgClassName="grayscale contrast-110"
               speed={0.14}
             />
           </div>
         </div>
 
-        <div className="mt-24 grid border-t border-border/40 md:mt-32 md:grid-cols-3">
+        <div className="mt-14 grid border-t border-border/40 md:mt-32 md:grid-cols-3">
           {PORTALS.map((p, i) => (
             <Reveal key={p.to} delay={i * 0.08}>
               <Link
                 to={p.to}
                 data-cursor={p.cta}
-                className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden border-b border-border/40 p-6 md:border-b-0 md:border-r md:p-8 md:last:border-r-0"
+                className="group relative flex flex-col justify-between overflow-hidden border-b border-border/40 px-1 py-7 md:min-h-[260px] md:p-6 md:border-b-0 md:border-r md:p-8 md:last:border-r-0"
               >
                 <span className="absolute inset-0 origin-bottom scale-y-0 bg-foreground transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-y-100" />
                 <div className="relative">
@@ -674,7 +681,7 @@ function UniversePortal() {
                     {p.body}
                   </p>
                 </div>
-                <span className="tech relative mt-8 flex items-center gap-3 text-xs font-bold text-foreground transition-colors duration-500 group-hover:text-background">
+                <span className="tech relative mt-5 flex items-center gap-3 text-xs font-bold md:mt-8 text-foreground transition-colors duration-500 group-hover:text-background">
                   {p.cta}
                   <span className="block h-px w-6 bg-current transition-all duration-500 group-hover:w-16" />
                 </span>

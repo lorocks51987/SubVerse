@@ -39,7 +39,7 @@ function Archive() {
   const y = useSpring(mouseY, { stiffness: 160, damping: 22, mass: 0.5 });
 
   return (
-    <div className="concrete-surface pt-28">
+    <div className="concrete-surface pt-24 md:pt-28">
       {/* HEADER */}
       <section className="px-5 md:px-8">
         <div className="mx-auto max-w-[1600px] flex flex-wrap items-end justify-between gap-6 border-b border-border pb-8">
@@ -73,7 +73,7 @@ function Archive() {
       </section>
 
       {/* LISTA DE DROPS */}
-      <section className="mt-14 px-5 pb-32 md:px-8">
+      <section className="mt-10 px-5 pb-20 md:mt-14 md:px-8 md:pb-32">
         <div
           className="mx-auto max-w-[1600px]"
           onPointerMove={(e) => {

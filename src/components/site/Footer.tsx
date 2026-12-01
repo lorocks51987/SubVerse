@@ -41,10 +41,10 @@ export function Footer() {
   return (
     <footer
       ref={footerRef}
-      className="relative border-t border-border px-5 pt-20 pb-14 md:px-8 bg-neutral-950"
+      className="relative border-t border-border px-5 pt-14 pb-10 md:px-8 md:pt-20 md:pb-14 bg-neutral-950"
     >
       <div className="mx-auto max-w-[1600px]">
-        <div className="flex flex-col gap-12 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
           <div>
             <Reveal y={10} delay={0}>
               <div className="flex items-center gap-4">
@@ -78,7 +78,7 @@ export function Footer() {
           </motion.div>
         </div>
 
-        <div className="hairline mt-16 flex flex-col gap-6 pt-8 md:flex-row md:items-center md:justify-between">
+        <div className="hairline mt-10 flex flex-col gap-6 pt-8 md:mt-16 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-4 sm:gap-8">
             <Link
               to="/universe"

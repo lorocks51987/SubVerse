@@ -63,7 +63,7 @@ function Chapter({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="border-t border-border/40 px-5 py-20 md:px-8 md:py-32">
+    <section id={id} className="border-t border-border/40 px-5 py-14 md:px-8 md:py-32">
       <div className="mx-auto grid max-w-[1600px] gap-8 md:grid-cols-12">
         <div className="self-start md:sticky md:top-28 md:col-span-4">
           <span className="tech font-mono text-xs text-muted-foreground">{index}</span>
@@ -162,7 +162,7 @@ function DropPage() {
       });
 
   return (
-    <div className="concrete-surface pt-28">
+    <div className="concrete-surface pt-24 md:pt-28">
       <ChapterNav chapters={CHAPTERS} />
 
       {/* ── CAPA ─────────────────────────────────────────────────────────── */}
@@ -224,7 +224,7 @@ function DropPage() {
       </section>
 
       {/* ── PEÇA ─────────────────────────────────────────────────────────── */}
-      <section id="d-peca" className="mt-16 px-5 md:px-8">
+      <section id="d-peca" className="mt-10 px-5 md:mt-16 md:px-8">
         <div className="mx-auto grid max-w-[1600px] items-start gap-10 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <div className="group relative aspect-[4/5] overflow-hidden border border-border/40 bg-neutral-950">
@@ -419,7 +419,7 @@ function DropPage() {
         </div>
       </section>
 
-      <div className="mt-24 border-y border-border/40 py-6 md:py-8">
+      <div className="mt-14 border-y border-border/40 py-6 md:mt-24 md:py-8">
         <VelocityMarquee
           text={`DROP ${drop.number} — ${drop.name}`}
           baseVelocity={-1.6}
@@ -428,7 +428,7 @@ function DropPage() {
       </div>
 
       {/* ── TIRAGEM ──────────────────────────────────────────────────────── */}
-      <section id="d-tiragem" className="bg-neutral-950 px-5 py-20 md:px-8 md:py-28">
+      <section id="d-tiragem" className="bg-neutral-950 px-5 py-14 md:px-8 md:py-28">
         <div className="mx-auto max-w-[1600px]">
           <span className="tech font-mono text-xs text-muted-foreground">TIRAGEM & ESCASSEZ</span>
           <div className="mt-6 grid items-center gap-8 md:grid-cols-12">

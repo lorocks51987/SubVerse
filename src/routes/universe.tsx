@@ -73,7 +73,7 @@ function Universe() {
   });
 
   return (
-    <div className="concrete-surface pt-28">
+    <div className="concrete-surface pt-24 md:pt-28">
       {/* HEADER */}
       <section className="px-5 md:px-8">
         <div className="mx-auto max-w-[1600px] flex flex-wrap items-end justify-between gap-6 border-b border-border/40 pb-8">
@@ -101,7 +101,7 @@ function Universe() {
       </section>
 
       {/* OS 3 PILARES — cartas empilhadas */}
-      <section className="px-5 pt-20 md:px-8 md:pt-28">
+      <section className="px-5 pt-20 md:px-8 md:pt-24 md:pt-28">
         <div className="mx-auto max-w-[1600px]">
           <div className="flex items-end justify-between gap-4 pb-6">
             <span className="tech text-muted-foreground text-xs font-mono">OS TRÊS PILARES</span>
@@ -122,7 +122,7 @@ function Universe() {
       </section>
 
       {/* FAIXA EM MOVIMENTO */}
-      <div className="mt-24 border-y border-border/40 py-6 md:mt-32 md:py-10">
+      <div className="mt-14 border-y border-border/40 py-6 md:mt-32 md:py-10">
         <VelocityMarquee
           text="SUBVERSO — SUBVERSÃO — OUROBOROS —"
           baseVelocity={-1.6}
@@ -158,7 +158,7 @@ function PillarCard({
   const shade = useTransform(progress, [start, 1], [0, isLast ? 0 : 0.55 - index * 0.15]);
 
   return (
-    <div className="sticky top-0 flex min-h-[100svh] items-center justify-center py-20">
+    <div className="sticky top-0 flex min-h-[100svh] items-center justify-center py-16 md:py-20">
       <motion.article
         style={reduce ? { top: `${index * 22}px` } : { scale, top: `${index * 22}px` }}
         className="group relative w-full origin-top overflow-hidden border border-border/60 bg-neutral-950"
@@ -219,8 +219,8 @@ function OuroborosSection() {
   const labelY = useTransform(scrollYProgress, [0, 1], [40, -40]);
 
   return (
-    <section ref={ref} className="px-5 py-24 md:px-8 md:py-36">
-      <div className="mx-auto grid max-w-[1600px] items-center gap-16 md:grid-cols-2">
+    <section ref={ref} className="px-5 py-16 md:px-8 md:py-36">
+      <div className="mx-auto grid max-w-[1600px] items-center gap-10 md:grid-cols-2 md:gap-16">
         <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-neutral-950 p-8">
           <motion.div
             style={reduce ? {} : { rotate, scale }}

@@ -75,7 +75,7 @@ export function ProductDropShowcase({
   return (
     <div className="w-full">
       {/* SELETOR DE PEÇAS / NAVEGADOR DO DROP */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-5">
+      <div className="flex items-center justify-between gap-4 border-b border-border/40 pb-4 sm:pb-5">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
           {pieces.map((p, idx) => {
             const isActive = idx === activePieceIndex;
@@ -97,7 +97,7 @@ export function ProductDropShowcase({
         </div>
 
         {/* NAVEGAÇÃO ANTERIOR / PRÓXIMO */}
-        <div className="flex items-center justify-between sm:justify-end gap-3 text-xs font-mono">
+        <div className="hidden items-center justify-end gap-3 font-mono text-xs sm:flex">
           <span className="tech text-muted-foreground">
             PEÇA 0{activePieceIndex + 1} / 0{pieces.length}
           </span>
@@ -121,7 +121,7 @@ export function ProductDropShowcase({
       </div>
 
       {/* VITRINE PROTAGONISTA: FOTO + INFORMAÇÕES COMERCIAIS */}
-      <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-12 items-start">
+      <div className="mt-5 grid items-start gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:gap-12">
         {/* COLUNA ESQUERDA: FOTO PROTAGONISTA & MACRO/DETALHES */}
         <div className="lg:col-span-7 space-y-4">
           <div className="relative overflow-hidden bg-neutral-950 aspect-[3/4] sm:aspect-[4/5] border border-border/40 group">
@@ -204,7 +204,7 @@ export function ProductDropShowcase({
         </div>
 
         {/* COLUNA DIREITA: HIERARQUIA COMERCIAL LIMPA & OBJETIVA */}
-        <div className="lg:col-span-5 flex flex-col justify-between space-y-6 lg:pl-4">
+        <div className="flex flex-col justify-between space-y-5 sm:space-y-6 lg:col-span-5 lg:pl-4">
           {/* 1. NOME & CÓDIGO */}
           <div>
             <div className="flex items-center gap-2">

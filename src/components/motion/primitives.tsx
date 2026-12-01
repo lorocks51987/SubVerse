@@ -20,6 +20,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ElementType,
   type ReactNode,
 } from "react";
@@ -151,12 +152,15 @@ export function ParallaxImage({
  */
 export function Pinned({
   height = "300vh",
+  mobileHeight,
   className,
   stickyClassName,
   children,
   id,
 }: {
   height?: string;
+  /** Altura do trilho de scroll abaixo de 768px (padrão: igual a `height`). */
+  mobileHeight?: string;
   className?: string;
   stickyClassName?: string;
   children: (progress: MotionValue<number>) => ReactNode;
@@ -165,7 +169,12 @@ export function Pinned({
   const ref = useRef<HTMLElement>(null);
   const scrollYProgress = useScrollProgress({ target: ref, offset: ["start start", "end end"] });
   return (
-    <section ref={ref} id={id} className={`relative ${className ?? ""}`} style={{ height }}>
+    <section
+      ref={ref}
+      id={id}
+      className={`relative h-[var(--pin-h-mobile)] md:h-[var(--pin-h)] ${className ?? ""}`}
+      style={{ "--pin-h": height, "--pin-h-mobile": mobileHeight ?? height } as CSSProperties}
+    >
       <div className={`sticky top-0 h-[100svh] overflow-hidden ${stickyClassName ?? ""}`}>
         {children(scrollYProgress)}
       </div>
@@ -179,22 +188,15 @@ function ScrubWord({
   word,
   progress,
   range,
-  hard,
 }: {
   word: string;
   progress: MotionValue<number>;
   range: [number, number];
-  hard: boolean;
 }) {
   const opacity = useTransform(progress, range, [0.1, 1]);
   const y = useTransform(progress, range, ["0.25em", "0em"]);
-  // Modo duro: a palavra liga de uma vez (sem fade, blur ou deslocamento)
-  const hardOpacity = useTransform(progress, (v) => (v >= range[0] ? 1 : 0.12));
   return (
-    <motion.span
-      style={hard ? { opacity: hardOpacity } : { opacity, y }}
-      className="inline-block will-change-transform"
-    >
+    <motion.span style={{ opacity, y }} className="inline-block will-change-transform">
       {word}&nbsp;
     </motion.span>
   );
@@ -206,14 +208,11 @@ export function ScrubWords({
   progress,
   range,
   className,
-  hard = false,
 }: {
   text: string;
   progress: MotionValue<number>;
   range: [number, number];
   className?: string;
-  /** Liga cada palavra de uma vez, sem transição suave. */
-  hard?: boolean;
 }) {
   const reduce = useReducedMotionSafe();
   const words = text.split(" ");
@@ -228,7 +227,6 @@ export function ScrubWords({
           word={w}
           progress={progress}
           range={[start + i * span, start + (i + 1) * span]}
-          hard={hard}
         />
       ))}
     </span>

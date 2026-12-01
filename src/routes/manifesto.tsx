@@ -75,7 +75,7 @@ function Manifesto() {
   const reduce = useReducedMotionSafe();
 
   return (
-    <div className="concrete-surface pt-28">
+    <div className="concrete-surface pt-24 md:pt-28">
       <ChapterNav chapters={CHAPTERS} />
 
       {/* HEADER */}
@@ -105,8 +105,8 @@ function Manifesto() {
 
       {/* 01 — IMPOSIÇÃO → RUPTURA (cena travada, frase por frase) */}
       {reduce ? (
-        <section id="m-imposicao" className="px-5 py-24 md:px-8 md:py-36">
-          <div className="mx-auto max-w-[1600px] space-y-24">
+        <section id="m-imposicao" className="px-5 py-16 md:px-8 md:py-36">
+          <div className="mx-auto max-w-[1600px] space-y-14 md:space-y-24">
             {STATEMENTS.map((s) => (
               <p
                 key={s.text}
@@ -120,7 +120,7 @@ function Manifesto() {
           </div>
         </section>
       ) : (
-        <Pinned id="m-imposicao" height="350vh">
+        <Pinned id="m-imposicao" height="350vh" mobileHeight="260vh">
           {(progress) => <StatementsScene progress={progress} />}
         </Pinned>
       )}
@@ -180,15 +180,20 @@ function Manifesto() {
           </div>
         </section>
       ) : (
-        <Pinned id="m-axioma" height="260vh" className="border-t border-border/40">
+        <Pinned
+          id="m-axioma"
+          height="260vh"
+          mobileHeight="190vh"
+          className="border-t border-border/40"
+        >
           {(progress) => <AxiomScene progress={progress} />}
         </Pinned>
       )}
 
       {/* 04 — CONVITES NARRATIVOS */}
-      <section id="m-proximo" className="border-t border-border/40 px-5 py-24 md:px-8 md:py-36">
+      <section id="m-proximo" className="border-t border-border/40 px-5 py-16 md:px-8 md:py-36">
         <div className="mx-auto max-w-[1600px]">
-          <div className="grid gap-12 md:grid-cols-12 items-center">
+          <div className="grid gap-8 md:grid-cols-12 md:gap-12 items-center">
             <div className="md:col-span-6 space-y-4">
               <ClipReveal>
                 <span className="tech text-muted-foreground text-xs font-mono">PRÓXIMO PASSO</span>

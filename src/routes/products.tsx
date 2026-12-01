@@ -64,7 +64,7 @@ function ProductsPage() {
   const filteredProducts = currentProducts.filter((p) => matchesFabric(p, activeFilter));
 
   return (
-    <div className="concrete-surface pt-28">
+    <div className="concrete-surface pt-24 md:pt-28">
       {/* HEADER */}
       <section className="px-5 md:px-8">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-end justify-between gap-6 border-b border-border/40 pb-8">
@@ -138,10 +138,10 @@ function ProductsPage() {
       </section>
 
       {/* GRADE */}
-      <section className="mt-12 px-5 pb-28 md:px-8">
+      <section className="mt-8 px-5 pb-20 md:mt-12 md:px-8 md:pb-28">
         <motion.div
           layout
-          className="mx-auto grid max-w-[1600px] gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4"
+          className="mx-auto grid max-w-[1600px] grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4"
         >
           <AnimatePresence mode="popLayout">
             {filteredProducts.map((product, idx) => (
@@ -227,23 +227,25 @@ function ProductCard({
         </span>
       </motion.div>
 
-      <div className="flex flex-1 flex-col justify-between pt-5">
+      <div className="flex flex-1 flex-col justify-between pt-3 sm:pt-5">
         <div>
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-display text-2xl uppercase tracking-wide text-foreground transition-transform duration-500 group-hover:translate-x-1">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+            <h3 className="font-display text-lg uppercase leading-tight tracking-wide text-foreground sm:text-2xl transition-transform duration-500 group-hover:translate-x-1">
               {product.name}
             </h3>
-            <span className="font-display text-lg font-bold text-foreground">{product.price}</span>
+            <span className="font-display text-base font-bold text-foreground sm:text-lg">
+              {product.price}
+            </span>
           </div>
           <p className="tech mt-1 font-mono text-[0.65rem] text-muted-foreground">
             {product.subtitle}
           </p>
-          <p className="tech mt-2 font-mono text-[0.65rem] text-muted-foreground">
+          <p className="tech mt-2 hidden font-mono text-[0.65rem] text-muted-foreground sm:block">
             MATÉRIA: {product.fabric}
           </p>
         </div>
 
-        <div className="mt-6 flex items-center justify-between border-t border-border/40 pt-4">
+        <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-3 sm:mt-6 sm:pt-4">
           <span className="tech flex items-center gap-2 font-mono text-xs font-bold text-foreground">
             COMPRAR
             <span className="block h-px w-4 bg-current transition-all duration-500 group-hover:w-10" />
