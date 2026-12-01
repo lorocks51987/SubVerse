@@ -9,6 +9,10 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Transição entre páginas (wipe) — só quando o caminho muda, não em ?query
+    defaultViewTransition: {
+      types: ({ pathChanged }) => (pathChanged ? ["page"] : false),
+    },
     defaultPreloadStaleTime: 0,
   });
 

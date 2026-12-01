@@ -47,7 +47,10 @@ export function AsciiProgress({
   const emptyBlocks = "░".repeat(totalBlocks - filledCount);
 
   return (
-    <div ref={ref} className={`space-y-3 border border-border/40 p-6 bg-neutral-950/80 ${className}`}>
+    <div
+      ref={ref}
+      className={`space-y-3 border border-border/40 p-6 bg-neutral-950/80 ${className}`}
+    >
       <div className="flex items-center justify-between text-xs font-mono">
         <span className="tech text-muted-foreground">{label}</span>
         <motion.span
@@ -72,4 +75,3 @@ export function AsciiProgress({
     </div>
   );
 }
-

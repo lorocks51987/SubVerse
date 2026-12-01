@@ -1,11 +1,20 @@
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useReducedMotionSafe } from "@/components/motion/reducedMotion";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { AnimatePresence, LayoutGroup, animate, motion, useInView } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Ouroboros } from "@/components/Ouroboros";
-import { Reveal, MaskReveal } from "@/components/site/Reveal";
-import { getDrop } from "@/data/drops";
-import { getWhatsAppAcquireUrl } from "@/lib/whatsapp";
+import {
+  ChapterNav,
+  Magnetic,
+  ParallaxImage,
+  SplitReveal,
+  VelocityMarquee,
+} from "@/components/motion/primitives";
+import { EASE_CURTAIN, EASE_EDITORIAL } from "@/components/motion/hooks";
+import { Reveal } from "@/components/site/Reveal";
 import { SizeGuideModal } from "@/components/site/SizeGuideModal";
-import { motion } from "motion/react";
+import { getDrop } from "@/data/drops";
+import { getWhatsAppAcquireUrl, getWhatsAppNotifyUrl } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/drops/$slug")({
   loader: ({ params }) => {
@@ -33,27 +42,92 @@ export const Route = createFileRoute("/drops/$slug")({
   component: DropPage,
 });
 
+const CHAPTERS = [
+  { id: "d-capa", label: "CAPA" },
+  { id: "d-peca", label: "PEÇA" },
+  { id: "d-tiragem", label: "TIRAGEM" },
+  { id: "d-conceito", label: "CONCEITO" },
+  { id: "d-processo", label: "PROCESSO" },
+];
+
+/* Capítulo narrativo: título gruda à esquerda enquanto o texto passa. */
 function Chapter({
+  id,
   index,
   title,
   children,
 }: {
+  id?: string;
   index: string;
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <section className="border-t border-border/40 px-5 py-20 md:px-8 md:py-28">
+    <section id={id} className="border-t border-border/40 px-5 py-20 md:px-8 md:py-32">
       <div className="mx-auto grid max-w-[1600px] gap-8 md:grid-cols-12">
-        <div className="md:col-span-4">
-          <span className="tech text-muted-foreground text-xs font-mono">{index}</span>
-          <h2 className="font-display mt-3 text-4xl uppercase md:text-6xl text-foreground">
-            {title}
-          </h2>
+        <div className="self-start md:sticky md:top-28 md:col-span-4">
+          <span className="tech font-mono text-xs text-muted-foreground">{index}</span>
+          <SplitReveal
+            as="h2"
+            text={title}
+            className="mt-3 block font-display text-4xl uppercase leading-[0.95] text-foreground md:text-6xl"
+          />
         </div>
         <div className="md:col-span-7 md:col-start-6">{children}</div>
       </div>
     </section>
+  );
+}
+
+/* Contador que sobe ao entrar na tela */
+function CountUp({ to, className }: { to: number; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+  const reduce = useReducedMotionSafe();
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (reduce) {
+      setValue(to);
+      return;
+    }
+    if (!inView) return;
+    const controls = animate(0, to, {
+      duration: 1.6,
+      ease: EASE_EDITORIAL,
+      onUpdate: (v) => setValue(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, to, reduce]);
+  return (
+    <span ref={ref} className={className}>
+      {String(value).padStart(3, "0")}
+    </span>
+  );
+}
+
+/* Barra ASCII que preenche ao entrar na tela */
+function AsciiBar({ ratio }: { ratio: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+  const total = 24;
+  const target = Math.round(ratio * total);
+  const [filled, setFilled] = useState(0);
+  useEffect(() => {
+    if (!inView) return;
+    const controls = animate(0, target, {
+      duration: 1.4,
+      ease: "linear",
+      onUpdate: (v) => setFilled(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, target]);
+  return (
+    <div
+      ref={ref}
+      className="select-none overflow-hidden font-mono text-base tracking-normal text-foreground sm:text-xl sm:tracking-widest md:text-2xl"
+    >
+      {"█".repeat(filled) + "░".repeat(total - filled)}
+    </div>
   );
 }
 
@@ -63,86 +137,135 @@ function DropPage() {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const sold = drop.status === "ARCHIVED";
+  const priced = !!drop.artifact.price && drop.artifact.price !== "PREÇO A DEFINIR" && !sold;
+  const comingSoon = !sold && !priced;
 
   const made = drop.edition.made;
   const remaining = drop.edition.remaining;
   const claimed = made - remaining;
   const progressRatio = made > 0 ? claimed / made : 1;
-  const totalBlocks = 24;
-  const filledBlocks = Math.round(progressRatio * totalBlocks);
-  const emptyBlocks = totalBlocks - filledBlocks;
-  const barGraphic = "█".repeat(filledBlocks) + "░".repeat(emptyBlocks);
 
   const images = drop.images.length > 0 ? drop.images : [{ src: drop.cover, label: "EDITORIAL" }];
   const currentImg = images[activeImageIndex] ?? images[0]!;
 
-  const whatsappUrl = getWhatsAppAcquireUrl({
-    pieceName: drop.artifact.name,
-    pieceCode: drop.artifact.code,
-    dropName: `DROP ${drop.number} — ${drop.name}`,
-    size: size ?? undefined,
-    price: drop.artifact.price,
-  });
+  const ctaUrl = comingSoon
+    ? getWhatsAppNotifyUrl({
+        pieceName: drop.artifact.name,
+        dropName: `DROP ${drop.number} — ${drop.name}`,
+      })
+    : getWhatsAppAcquireUrl({
+        pieceName: drop.artifact.name,
+        pieceCode: drop.artifact.code,
+        dropName: `DROP ${drop.number} — ${drop.name}`,
+        size: size ?? undefined,
+        price: drop.artifact.price,
+      });
 
   return (
     <div className="concrete-surface pt-28">
-      {/* HEADER DO CAPÍTULO */}
-      <section className="px-5 md:px-8">
-        <div className="mx-auto max-w-[1600px] flex flex-wrap items-end justify-between gap-6 border-b border-border/40 pb-8">
+      <ChapterNav chapters={CHAPTERS} />
+
+      {/* ── CAPA ─────────────────────────────────────────────────────────── */}
+      <section id="d-capa" className="px-5 md:px-8">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-end justify-between gap-6 pb-8">
           <div>
             <div className="flex items-center gap-3">
-              <span className="tech text-muted-foreground text-xs font-mono">DROP {drop.number}</span>
-              <span className="tech text-muted-foreground text-xs font-mono">STATUS: {drop.status}</span>
+              <span className="tech font-mono text-xs text-muted-foreground">
+                DROP {drop.number}
+              </span>
+              <span
+                className={`tech whitespace-nowrap px-2 py-0.5 font-mono text-xs font-bold ${
+                  sold
+                    ? "border border-border text-muted-foreground"
+                    : "bg-foreground text-background"
+                }`}
+              >
+                {sold ? "ARQUIVADO" : comingSoon ? "EM BREVE" : "DISPONÍVEL"}
+              </span>
             </div>
-            <MaskReveal>
-              <h1 className="display-xl mt-3 text-foreground">{drop.name}</h1>
-            </MaskReveal>
+            <SplitReveal
+              as="h1"
+              text={drop.name}
+              by="char"
+              trigger="mount"
+              delay={0.1}
+              stagger={0.05}
+              className="display-xl mt-3 block text-foreground"
+            />
           </div>
-          <div className="text-right font-mono text-xs">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.8, ease: EASE_EDITORIAL }}
+            className="text-right font-mono text-xs"
+          >
             <p className="tech text-muted-foreground">{drop.period}</p>
-            <p className="tech text-foreground font-bold mt-0.5">ARTEFATO DE COLEÇÃO LIMITADA</p>
-          </div>
+            <p className="tech mt-0.5 font-bold text-foreground">ARTEFATO DE COLEÇÃO LIMITADA</p>
+          </motion.div>
+        </div>
+
+        <ParallaxImage
+          src={drop.cover}
+          alt={`Editorial do Drop ${drop.number} — ${drop.name}`}
+          priority
+          speed={0.16}
+          className="mx-auto h-[62svh] max-w-[1600px] bg-neutral-950 md:h-[78svh]"
+          imgClassName={`grayscale contrast-110 ${sold ? "brightness-75" : ""}`}
+        />
+        <div className="mx-auto flex max-w-[1600px] items-start justify-between gap-6 border-b border-border/40 py-5">
+          <p className="max-w-[60ch] font-display text-lg text-foreground md:text-2xl">
+            {drop.concept}
+          </p>
+          <Ouroboros
+            variant={sold ? "deteriorated" : "forming"}
+            className="spin-slow hidden h-12 w-12 shrink-0 text-foreground/70 md:block"
+          />
         </div>
       </section>
 
-      {/* ── 01. VITRINE PROTAGONISTA DO ARTEFATO (PRODUTO PRIMEIRO) ───────────── */}
-      <section className="mt-10 px-5 md:px-8">
-        <div className="mx-auto max-w-[1600px] grid gap-10 lg:grid-cols-12 items-start">
-          {/* FOTO PRINCIPAL & MACRO */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="relative overflow-hidden bg-neutral-950 aspect-[4/5] border border-border/40 group">
-              <img
-                src={currentImg.src}
-                alt={`${drop.artifact.name} — ${currentImg.label}`}
-                width={1408}
-                height={1760}
-                loading="eager"
-                fetchPriority="high"
-                className="h-full w-full object-cover grayscale contrast-110 transition-transform duration-[1200ms] group-hover:scale-[1.02]"
-              />
-              <span className="tech absolute bottom-4 left-4 bg-background/90 px-3 py-1 text-foreground text-xs font-mono">
+      {/* ── PEÇA ─────────────────────────────────────────────────────────── */}
+      <section id="d-peca" className="mt-16 px-5 md:px-8">
+        <div className="mx-auto grid max-w-[1600px] items-start gap-10 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-7">
+            <div className="group relative aspect-[4/5] overflow-hidden border border-border/40 bg-neutral-950">
+              <AnimatePresence initial={false}>
+                <motion.img
+                  key={activeImageIndex}
+                  src={currentImg.src}
+                  alt={`${drop.artifact.name} — ${currentImg.label}`}
+                  initial={{ clipPath: "inset(0% 0% 0% 100%)", scale: 1.08 }}
+                  animate={{ clipPath: "inset(0% 0% 0% 0%)", scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.9, ease: EASE_CURTAIN }}
+                  className="absolute inset-0 h-full w-full object-cover grayscale contrast-110"
+                />
+              </AnimatePresence>
+              <span className="tech absolute bottom-4 left-4 bg-background/90 px-3 py-1 font-mono text-xs text-foreground">
                 {currentImg.label}
               </span>
             </div>
 
-            {/* MINIATURAS MACRO / ÂNGULOS */}
             {images.length > 1 && (
-              <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
-                <span className="tech text-muted-foreground text-[0.65rem] font-mono mr-1">
-                  ÂNGULOS / DETALHES:
+              <div className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-none">
+                <span className="tech mr-1 font-mono text-[0.65rem] text-muted-foreground">
+                  ÂNGULOS:
                 </span>
                 {images.map((img, idx) => (
                   <button
                     key={idx}
                     onClick={() => setActiveImageIndex(idx)}
-                    className={`relative aspect-square w-16 overflow-hidden border transition-all cursor-pointer ${
+                    className={`relative aspect-square w-16 shrink-0 cursor-pointer overflow-hidden border transition-all ${
                       activeImageIndex === idx
-                        ? "border-foreground opacity-100 ring-2 ring-foreground"
+                        ? "border-foreground opacity-100"
                         : "border-border/40 opacity-50 hover:opacity-100"
                     }`}
                   >
-                    <img src={img.src} alt={img.label} className="h-full w-full object-cover grayscale" />
-                    <span className="tech absolute bottom-0.5 right-0.5 bg-background/90 px-1 text-[0.55rem] font-mono">
+                    <img
+                      src={img.src}
+                      alt={img.label}
+                      className="h-full w-full object-cover grayscale"
+                    />
+                    <span className="tech absolute bottom-0.5 right-0.5 bg-background/90 px-1 font-mono text-[0.55rem]">
                       0{idx + 1}
                     </span>
                   </button>
@@ -151,226 +274,298 @@ function DropPage() {
             )}
           </div>
 
-          {/* INFORMAÇÕES COMERCIAIS & AQUISIÇÃO */}
-          <div className="lg:col-span-5 flex flex-col justify-between space-y-6 lg:pl-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="tech bg-background/90 px-2.5 py-1 text-xs font-mono font-bold text-foreground">
+          <div className="flex flex-col justify-between space-y-6 lg:sticky lg:top-24 lg:col-span-5 lg:pl-4">
+            <Reveal>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="tech bg-background/90 px-2.5 py-1 font-mono text-xs font-bold text-foreground">
                   {drop.artifact.code}
                 </span>
-                <span className="tech text-muted-foreground text-xs font-mono">
+                <span className="tech font-mono text-xs text-muted-foreground">
                   {made > 0 ? `${made} UNIDADES TOTAIS` : "EDIÇÃO LIMITADA"}
                 </span>
               </div>
-
-              <h2 className="display-lg text-foreground text-3xl sm:text-5xl mt-3">
+              <h2 className="display-lg mt-3 text-3xl text-foreground sm:text-5xl">
                 {drop.artifact.name}
               </h2>
-
-              <p className="font-display text-4xl sm:text-5xl text-foreground font-bold mt-4">
-                {drop.artifact.price || "PREÇO A DEFINIR"}
+              <p className="mt-4 font-display text-4xl font-bold text-foreground sm:text-5xl">
+                {sold ? "ESGOTADO" : comingSoon ? "EM BREVE" : drop.artifact.price}
               </p>
-            </div>
+              {comingSoon && (
+                <p className="tech mt-1 font-mono text-[0.65rem] text-muted-foreground">
+                  PREÇO E DATA REVELADOS NO LANÇAMENTO
+                </p>
+              )}
+            </Reveal>
 
-            {/* SELEÇÃO DE TAMANHO & GUIA DE MEDIDAS */}
-            {!sold && (
-              <div className="border-t border-border/40 pt-4 space-y-3">
+            {!sold && drop.artifact.sizes.length > 0 && (
+              <Reveal delay={0.1} className="space-y-3 border-t border-border/40 pt-4">
                 <div className="flex items-center justify-between">
-                  <span className="tech text-foreground text-xs font-mono font-bold">
-                    GRADE DISPONÍVEL:
+                  <span className="tech font-mono text-xs font-bold text-foreground">
+                    {comingSoon ? "TAMANHOS PREVISTOS:" : "TAMANHO:"}
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsSizeGuideOpen(true)}
-                    className="tech text-foreground hover:underline text-xs font-mono font-bold cursor-pointer"
+                    className="tech cursor-pointer font-mono text-xs font-bold text-foreground hover:underline"
                   >
                     TABELA DE MEDIDAS →
                   </button>
                 </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {drop.artifact.sizes.map((s) => {
-                    const isSelected = size === s;
-                    return (
-                      <motion.button
-                        key={s}
-                        whileTap={{ scale: 0.94 }}
-                        onClick={() => setSize(s)}
-                        className={`tech border px-4 py-3 sm:px-5 sm:py-3.5 transition-all duration-200 min-h-[44px] min-w-[48px] flex items-center justify-center cursor-pointer font-mono text-sm ${
-                          isSelected
-                            ? "border-foreground bg-foreground text-background font-bold ring-2 ring-foreground"
-                            : "border-border/60 text-muted-foreground hover:border-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {s}
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
+                <LayoutGroup>
+                  <div className="flex flex-wrap gap-2">
+                    {drop.artifact.sizes.map((s) => {
+                      const active = size === s;
+                      return (
+                        <motion.button
+                          key={s}
+                          whileTap={{ scale: 0.94 }}
+                          onClick={() => setSize(s)}
+                          className={`tech relative flex min-h-[48px] min-w-[52px] cursor-pointer items-center justify-center border px-4 font-mono text-sm transition-colors duration-300 ${
+                            active
+                              ? "border-foreground font-bold text-background"
+                              : "border-border/60 text-muted-foreground hover:border-foreground hover:text-foreground"
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="drop-size-pill"
+                              className="absolute inset-0 bg-foreground"
+                              transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                            />
+                          )}
+                          <span className="relative">{s}</span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </LayoutGroup>
+              </Reveal>
             )}
 
-            {/* ESPECIFICAÇÕES ESSENCIAIS */}
-            <dl className="border-t border-border/40 pt-4 space-y-2.5 text-xs font-mono">
-              <div className="flex justify-between items-baseline">
-                <dt className="tech text-muted-foreground">MATÉRIA:</dt>
-                <dd className="tech text-foreground font-bold">{drop.artifact.fabric}</dd>
-              </div>
-              <div className="flex justify-between items-baseline">
-                <dt className="tech text-muted-foreground">MODELAGEM:</dt>
-                <dd className="tech text-foreground">{drop.artifact.fit}</dd>
-              </div>
-              <div className="flex justify-between items-baseline">
-                <dt className="tech text-muted-foreground">DISPONIBILIDADE:</dt>
-                <dd className="tech text-foreground font-bold">
-                  {sold
-                    ? "ESGOTADO"
-                    : made > 0 && remaining > 0
-                    ? `${remaining} UNIDADES RESTANTES`
-                    : "SEM REPOSIÇÃO"}
-                </dd>
-              </div>
-            </dl>
+            <Reveal delay={0.15}>
+              <dl className="space-y-2.5 border-t border-border/40 pt-4 font-mono text-xs">
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="tech text-muted-foreground">MATÉRIA:</dt>
+                  <dd className="tech text-right font-bold text-foreground">
+                    {drop.artifact.fabric}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="tech text-muted-foreground">MODELAGEM:</dt>
+                  <dd className="tech text-right text-foreground">{drop.artifact.fit}</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="tech text-muted-foreground">DISPONIBILIDADE:</dt>
+                  <dd className="tech text-right font-bold text-foreground">
+                    {sold
+                      ? "ESGOTADO"
+                      : made > 0 && remaining > 0
+                        ? `${remaining} UNIDADES RESTANTES`
+                        : "SEM REPOSIÇÃO"}
+                  </dd>
+                </div>
+              </dl>
+            </Reveal>
 
-            {/* CTA COMPRA / STATUS */}
-            <div className="pt-4 border-t border-border/40 space-y-3">
+            <Reveal delay={0.2} className="space-y-3 border-t border-border/40 pt-4">
               {sold ? (
-                <div className="border border-border/60 p-5 bg-card/20 text-center">
-                  <p className="tech text-foreground font-bold text-xs font-mono">
-                    ARCHIVED — CAPÍTULO ESGOTADO
+                <div className="border border-border/60 bg-card/20 p-5 text-center">
+                  <p className="tech font-mono text-xs font-bold text-foreground">
+                    ARQUIVADO — CAPÍTULO ESGOTADO
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Tiragem encerrada. Consulte registros no Arquivo.
                   </p>
                 </div>
               ) : (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center justify-between bg-foreground px-6 py-4 sm:py-5 text-background font-bold transition-all hover:bg-background hover:text-foreground border border-foreground w-full min-h-[54px] cursor-pointer"
-                >
-                  <span className="tech text-xs sm:text-sm tracking-wider">
-                    ADQUIRIR VIA WHATSAPP {size ? `(${size})` : ""}
-                  </span>
-                  <span className="tech text-sm transition-transform duration-300 group-hover:translate-x-1">
-                    →
-                  </span>
-                </a>
+                <Magnetic strength={0.12} className="w-full">
+                  <a
+                    href={ctaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor={comingSoon ? "AVISAR" : "COMPRAR"}
+                    className="tech group relative flex min-h-[56px] w-full items-center justify-between overflow-hidden border border-foreground bg-foreground px-6 font-bold text-background"
+                  >
+                    <span className="absolute inset-0 origin-right scale-x-0 bg-background transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:origin-left group-hover:scale-x-100" />
+                    <span className="relative text-xs tracking-wider transition-colors duration-500 group-hover:text-foreground sm:text-sm">
+                      {comingSoon
+                        ? "ME AVISE NO LANÇAMENTO"
+                        : `COMPRAR PELO WHATSAPP${size ? ` — TAM. ${size}` : ""}`}
+                    </span>
+                    <span className="relative transition-all duration-500 group-hover:translate-x-1 group-hover:text-foreground">
+                      →
+                    </span>
+                  </a>
+                </Magnetic>
               )}
-
-              <div className="flex items-center justify-between text-[0.65rem] text-muted-foreground font-mono">
-                <span>ENVIO NACIONAL COM RASTREIO</span>
+              {comingSoon && (
+                <Link
+                  to="/products"
+                  data-cursor="LOJA"
+                  className="tech flex min-h-[48px] w-full items-center justify-center border border-border/60 text-xs font-bold text-foreground transition-colors hover:border-foreground"
+                >
+                  VER PEÇAS JÁ À VENDA →
+                </Link>
+              )}
+              <div className="flex items-center justify-between font-mono text-[0.65rem] text-muted-foreground">
+                <span>{comingSoon ? "AVISO VIA WHATSAPP" : "ENVIO NACIONAL COM RASTREIO"}</span>
                 <div className="flex items-center gap-1.5">
                   <Ouroboros className="h-3 w-3 text-muted-foreground" />
                   <span>PRODUÇÃO LIMITADA</span>
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* ── 02. TIRAGEM / ESCASSEZ (CICLO) ────────────────────────────────────── */}
-      <section className="mt-20 border-t border-border/40 px-5 py-16 md:px-8 bg-neutral-950">
-        <div className="mx-auto max-w-[1600px]">
-          <span className="tech text-muted-foreground text-xs font-mono">TIRAGEM & ESCASSEZ</span>
+      <div className="mt-24 border-y border-border/40 py-6 md:py-8">
+        <VelocityMarquee
+          text={`DROP ${drop.number} — ${drop.name}`}
+          baseVelocity={-1.6}
+          className="font-display text-5xl uppercase leading-none text-foreground md:text-8xl"
+        />
+      </div>
 
-          <div className="mt-6 grid gap-8 md:grid-cols-12 items-center">
-            <div className="md:col-span-6 space-y-3">
+      {/* ── TIRAGEM ──────────────────────────────────────────────────────── */}
+      <section id="d-tiragem" className="bg-neutral-950 px-5 py-20 md:px-8 md:py-28">
+        <div className="mx-auto max-w-[1600px]">
+          <span className="tech font-mono text-xs text-muted-foreground">TIRAGEM & ESCASSEZ</span>
+          <div className="mt-6 grid items-center gap-8 md:grid-cols-12">
+            <div className="space-y-3 md:col-span-6">
               {made > 0 ? (
                 <>
-                  <p className="font-mono text-3xl md:text-5xl tracking-widest text-foreground font-bold">
-                    {claimed < 10 ? `00${claimed}` : `0${claimed}`} /{" "}
-                    {made < 10 ? `00${made}` : `0${made}`}
+                  <p className="font-mono text-4xl font-bold tracking-widest text-foreground md:text-6xl">
+                    <CountUp to={claimed} /> / {String(made).padStart(3, "0")}
                   </p>
-
-                  <div className="font-mono text-base sm:text-xl md:text-2xl text-foreground tracking-normal sm:tracking-widest overflow-hidden select-none">
-                    {barGraphic}
-                  </div>
-
-                  <p className="tech text-foreground font-bold tracking-wider text-xs font-mono">
-                    {sold
-                      ? "00 ARTEFATOS RESTANTES"
-                      : `${remaining < 10 ? `0${remaining}` : remaining} ARTEFATOS RESTANTES`}
+                  <AsciiBar ratio={progressRatio} />
+                  <p className="tech font-mono text-xs font-bold tracking-wider text-foreground">
+                    {String(sold ? 0 : remaining).padStart(2, "0")} ARTEFATOS RESTANTES
                   </p>
                 </>
               ) : (
                 <div className="space-y-3">
-                  <p className="font-display text-2xl sm:text-4xl text-foreground uppercase">
-                    Tiragem Estrita // Sem Reposição
-                  </p>
-                  <p className="tech text-xs text-foreground font-mono font-bold">
+                  <SplitReveal
+                    as="p"
+                    text="Tiragem Estrita // Sem Reposição"
+                    className="block font-display text-3xl uppercase text-foreground sm:text-5xl"
+                  />
+                  <p className="tech font-mono text-xs font-bold text-foreground">
                     PRODUÇÃO RESTRITA — CAPÍTULO EM FORMAÇÃO
                   </p>
                 </div>
               )}
             </div>
-
-            <div className="md:col-span-6 border-l border-border/40 pl-6 space-y-2">
-              <p className="tech text-muted-foreground text-xs font-mono">REGRA DO CICLO</p>
-              <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
+            <Reveal delay={0.15} className="space-y-2 border-l border-border/40 pl-6 md:col-span-6">
+              <p className="tech font-mono text-xs text-muted-foreground">REGRA DO CICLO</p>
+              <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
                 {sold
                   ? "Este capítulo foi definitivamente encerrado e arquivado. Nenhuma unidade adicional será produzida."
                   : "Quando a tiragem chega ao fim, o capítulo é permanentemente arquivado. Peças SubVerse não possuem reposição."}
               </p>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
+      {/* ── CAPÍTULOS NARRATIVOS ─────────────────────────────────────────── */}
+      <Chapter id="d-conceito" index="I — CONCEITO" title="O conceito">
+        <Reveal>
+          <p className="font-display text-2xl leading-snug text-foreground md:text-4xl">
+            {drop.concept}
+          </p>
+        </Reveal>
+      </Chapter>
 
-      {/* ── 03. CAPÍTULOS NARRATIVOS (CONCEITO DEPOIS) ─────────────────────────── */}
-      <div className="mt-10">
-        <Chapter index="I — CONCEITO" title="O conceito">
-          <p className="text-lg leading-relaxed md:text-2xl text-foreground font-display">{drop.concept}</p>
-        </Chapter>
+      <Chapter index="II — NARRATIVA" title="A história">
+        <Reveal>
+          <p className="leading-relaxed text-muted-foreground md:text-xl">{drop.story}</p>
+        </Reveal>
+        {images[1] && (
+          <ParallaxImage
+            src={images[1].src}
+            alt={images[1].label}
+            className="mt-10 aspect-[16/10] w-full bg-neutral-950"
+            imgClassName="grayscale contrast-110"
+          />
+        )}
+      </Chapter>
 
-        <Chapter index="II — NARRATIVA" title="A história">
-          <p className="leading-relaxed text-muted-foreground md:text-lg">{drop.story}</p>
-        </Chapter>
+      <Chapter index="III — SÍMBOLO" title="O símbolo">
+        <Reveal>
+          <p className="leading-relaxed text-muted-foreground md:text-xl">{drop.symbol}</p>
+        </Reveal>
+      </Chapter>
 
-        <Chapter index="III — SÍMBOLO" title="O símbolo">
-          <p className="leading-relaxed text-muted-foreground md:text-lg">{drop.symbol}</p>
-        </Chapter>
+      <Chapter index="IV — OUROBOROS" title="O ciclo em formação">
+        <div className="flex flex-col gap-8 md:flex-row md:items-center">
+          <Reveal className="relative h-32 w-32 shrink-0">
+            <Ouroboros
+              variant={drop.status === "ACTIVE" ? "forming" : "deteriorated"}
+              className="spin-slow h-full w-full text-foreground/90"
+            />
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="leading-relaxed text-muted-foreground md:text-xl">{drop.ouroboros}</p>
+          </Reveal>
+        </div>
+      </Chapter>
 
-        <Chapter index="IV — OUROBOROS" title="O ciclo em formação">
-          <div className="flex flex-col gap-8 md:flex-row md:items-center">
-            <div className="relative h-28 w-28 shrink-0">
-              <Ouroboros
-                variant={drop.status === "ACTIVE" ? "forming" : "deteriorated"}
-                className="spin-slow h-full w-full text-foreground/90"
+      <Chapter id="d-processo" index="V — PROCESSO" title="O processo">
+        <ol className="space-y-0">
+          {drop.process.map((step, i) => (
+            <li key={step} className="relative flex gap-6 py-6">
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true, margin: "-10% 0px" }}
+                transition={{ duration: 0.9, delay: i * 0.08, ease: EASE_CURTAIN }}
+                className="absolute inset-x-0 top-0 h-px origin-left bg-border"
               />
-            </div>
-            <p className="leading-relaxed text-muted-foreground md:text-lg">{drop.ouroboros}</p>
-          </div>
-        </Chapter>
-
-        <Chapter index="V — PROCESSO" title="O processo">
-          <ol className="space-y-5">
-            {drop.process.map((step, i) => (
-              <Reveal key={step} delay={i * 0.06}>
-                <li className="hairline flex gap-6 pt-4">
-                  <span className="tech text-foreground font-mono">0{i + 1}</span>
-                  <span className="leading-relaxed text-muted-foreground">{step}</span>
-                </li>
-              </Reveal>
-            ))}
-          </ol>
-        </Chapter>
-      </div>
+              <motion.span
+                initial={{ opacity: 0, x: -12 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: "-10% 0px" }}
+                transition={{ duration: 0.7, delay: 0.2 + i * 0.08, ease: EASE_EDITORIAL }}
+                className="tech font-mono text-foreground"
+              >
+                0{i + 1}
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-10% 0px" }}
+                transition={{ duration: 0.8, delay: 0.25 + i * 0.08, ease: EASE_EDITORIAL }}
+                className="leading-relaxed text-muted-foreground md:text-lg"
+              >
+                {step}
+              </motion.span>
+            </li>
+          ))}
+        </ol>
+      </Chapter>
 
       <div className="border-t border-border/40 px-5 py-12 md:px-8">
-        <div className="mx-auto max-w-[1600px] flex items-center justify-between">
-          <Link to="/archive" className="tech link-underline text-xs font-mono font-bold">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-6">
+          <Link
+            to="/archive"
+            data-cursor="ABRIR"
+            className="tech link-underline font-mono text-xs font-bold"
+          >
             CONSULTAR TODOS OS CAPÍTULOS ARQUIVADOS →
+          </Link>
+          <Link
+            to="/products"
+            data-cursor="LOJA"
+            className="tech flex min-h-[48px] items-center border border-foreground bg-foreground px-6 text-xs font-bold text-background transition-colors hover:bg-background hover:text-foreground"
+          >
+            VER PEÇAS À VENDA →
           </Link>
         </div>
       </div>
 
-      {/* Size Guide Modal */}
       <SizeGuideModal isOpen={isSizeGuideOpen} onClose={() => setIsSizeGuideOpen(false)} />
     </div>
   );
 }
-

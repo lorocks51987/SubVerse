@@ -1,19 +1,23 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import type { DropPiece } from "@/data/drops";
-import { getWhatsAppAcquireUrl } from "@/lib/whatsapp";
+import { getWhatsAppAcquireUrl, getWhatsAppNotifyUrl } from "@/lib/whatsapp";
 import { Ouroboros } from "@/components/Ouroboros";
 
 interface ProductDropShowcaseProps {
   pieces: DropPiece[];
   onOpenSizeGuide: () => void;
   dropName?: string;
+  /** Drop ainda não lançado: troca preço/compra por "em breve" + aviso de lançamento. */
+  comingSoon?: boolean;
 }
 
 export function ProductDropShowcase({
   pieces,
   onOpenSizeGuide,
   dropName = "DROP 001 — MOLDADOS",
+  comingSoon = false,
 }: ProductDropShowcaseProps) {
   const [activePieceIndex, setActivePieceIndex] = useState(0);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -24,9 +28,10 @@ export function ProductDropShowcase({
   if (!currentPiece) return null;
 
   // Garante lista de imagens com fallback
-  const images = currentPiece.images && currentPiece.images.length > 0
-    ? currentPiece.images
-    : [{ src: currentPiece.image, label: "FRENTE" }];
+  const images =
+    currentPiece.images && currentPiece.images.length > 0
+      ? currentPiece.images
+      : [{ src: currentPiece.image, label: "FRENTE" }];
 
   const currentImgSrc = images[activeImageIndex]?.src ?? currentPiece.image;
 
@@ -35,7 +40,7 @@ export function ProductDropShowcase({
     setActiveImageIndex(0);
     const newPiece = pieces[index];
     if (newPiece && newPiece.sizes.length > 0) {
-      setSelectedSize(newPiece.sizes.includes("M") ? "M" : newPiece.sizes[0] ?? "M");
+      setSelectedSize(newPiece.sizes.includes("M") ? "M" : (newPiece.sizes[0] ?? "M"));
     }
   };
 
@@ -54,17 +59,18 @@ export function ProductDropShowcase({
     currentPiece.price === undefined || currentPiece.price === null || currentPiece.price === ""
       ? "PREÇO A DEFINIR"
       : typeof currentPiece.price === "number"
-      ? `R$ ${currentPiece.price.toFixed(2).replace(".", ",")}`
-      : currentPiece.price;
+        ? `R$ ${currentPiece.price.toFixed(2).replace(".", ",")}`
+        : currentPiece.price;
 
-  const whatsappUrl = getWhatsAppAcquireUrl({
-    pieceName: currentPiece.name,
-    pieceCode: currentPiece.code,
-    size: selectedSize,
-    dropName,
-    price: currentPiece.price ? formattedPrice : undefined,
-  });
-
+  const whatsappUrl = comingSoon
+    ? getWhatsAppNotifyUrl({ pieceName: currentPiece.name, dropName })
+    : getWhatsAppAcquireUrl({
+        pieceName: currentPiece.name,
+        pieceCode: currentPiece.code,
+        size: selectedSize,
+        dropName,
+        price: currentPiece.price ? formattedPrice : undefined,
+      });
 
   return (
     <div className="w-full">
@@ -151,7 +157,7 @@ export function ProductDropShowcase({
                   e.stopPropagation();
                   handlePrevPiece();
                 }}
-                className="pointer-events-auto bg-background/80 text-foreground p-2 text-xs font-mono backdrop-blur-sm border border-border/40 active:scale-95"
+                className="pointer-events-auto bg-background/80 text-foreground p-2 text-xs font-mono border border-border/40 active:scale-95"
               >
                 ←
               </button>
@@ -160,7 +166,7 @@ export function ProductDropShowcase({
                   e.stopPropagation();
                   handleNextPiece();
                 }}
-                className="pointer-events-auto bg-background/80 text-foreground p-2 text-xs font-mono backdrop-blur-sm border border-border/40 active:scale-95"
+                className="pointer-events-auto bg-background/80 text-foreground p-2 text-xs font-mono border border-border/40 active:scale-95"
               >
                 →
               </button>
@@ -222,19 +228,22 @@ export function ProductDropShowcase({
 
           {/* 2. PREÇO EM DESTAQUE */}
           <div className="border-t border-border/40 pt-4">
-            <span className="tech text-muted-foreground text-[0.65rem] font-mono block">
-              VALOR DO ARTEFATO
-            </span>
+            <span className="tech text-muted-foreground text-[0.65rem] font-mono block">PREÇO</span>
             <p className="font-display text-4xl sm:text-5xl text-foreground font-bold mt-1">
-              {formattedPrice}
+              {comingSoon ? "EM BREVE" : formattedPrice}
             </p>
+            {comingSoon && (
+              <p className="tech text-muted-foreground text-[0.65rem] font-mono mt-1">
+                PREÇO E DATA REVELADOS NO LANÇAMENTO
+              </p>
+            )}
           </div>
 
           {/* 3. SELEÇÃO DE GRADE / TAMANHOS */}
           <div className="border-t border-border/40 pt-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="tech text-foreground text-xs font-mono font-bold">
-                GRADE DISPONÍVEL:
+                {comingSoon ? "TAMANHOS PREVISTOS:" : "TAMANHO:"}
               </span>
               <button
                 type="button"
@@ -281,11 +290,10 @@ export function ProductDropShowcase({
               <dd className="tech text-foreground font-bold">
                 {currentPiece.remaining !== undefined && currentPiece.remaining > 0
                   ? `${currentPiece.remaining} UNIDADES RESTANTES`
-                  : currentPiece.editionUnits ?? "EDIÇÃO LIMITADA // SEM REPOSIÇÃO"}
+                  : (currentPiece.editionUnits ?? "EDIÇÃO LIMITADA // SEM REPOSIÇÃO")}
               </dd>
             </div>
           </dl>
-
 
           {/* 5. CTA PRINCIPAL: AQUISIÇÃO DIRETA VIA WHATSAPP */}
           <div className="pt-4 border-t border-border/40 space-y-3">
@@ -296,15 +304,25 @@ export function ProductDropShowcase({
               className="group flex items-center justify-between bg-foreground px-6 py-4 sm:py-5 text-background font-bold transition-all hover:bg-background hover:text-foreground border border-foreground w-full min-h-[54px] cursor-pointer"
             >
               <span className="tech text-xs sm:text-sm tracking-wider">
-                ADQUIRIR VIA WHATSAPP {selectedSize ? `(${selectedSize})` : ""}
+                {comingSoon
+                  ? "ME AVISE NO LANÇAMENTO"
+                  : `COMPRAR PELO WHATSAPP${selectedSize ? ` — TAM. ${selectedSize}` : ""}`}
               </span>
               <span className="tech text-sm transition-transform duration-300 group-hover:translate-x-1">
                 →
               </span>
             </a>
 
+            {comingSoon && (
+              <Link
+                to="/products"
+                className="tech flex min-h-[48px] w-full items-center justify-center border border-border/60 text-xs font-bold text-foreground transition-colors hover:border-foreground"
+              >
+                VER PEÇAS JÁ À VENDA →
+              </Link>
+            )}
             <div className="flex items-center justify-between text-[0.65rem] text-muted-foreground font-mono">
-              <span>ENVIO NACIONAL COM RASTREIO</span>
+              <span>{comingSoon ? "AVISO VIA WHATSAPP" : "ENVIO NACIONAL COM RASTREIO"}</span>
               <div className="flex items-center gap-1.5">
                 <Ouroboros className="h-3 w-3 text-muted-foreground" />
                 <span>EDIÇÃO LIMITADA</span>

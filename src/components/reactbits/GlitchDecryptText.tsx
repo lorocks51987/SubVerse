@@ -17,9 +17,47 @@ interface GlitchDecryptTextProps {
 }
 
 const RAW_GLYPHS = [
-  "█", "▓", "▒", "░", "■", "▨", "▤",
-  "Ø", "‡", "†", "∆", "∇", "∑", "⟠", "☿", "⍟", "⌘", "⌥", "⎔", "⌖", "⊘", "⊕", "⊗",
-  "0", "1", "X", "Z", "V", "R", "S", "B", "9", "8", "#", "$", "%", "&", "!", "<", ">", "/"
+  "█",
+  "▓",
+  "▒",
+  "░",
+  "■",
+  "▨",
+  "▤",
+  "Ø",
+  "‡",
+  "†",
+  "∆",
+  "∇",
+  "∑",
+  "⟠",
+  "☿",
+  "⍟",
+  "⌘",
+  "⌥",
+  "⎔",
+  "⌖",
+  "⊘",
+  "⊕",
+  "⊗",
+  "0",
+  "1",
+  "X",
+  "Z",
+  "V",
+  "R",
+  "S",
+  "B",
+  "9",
+  "8",
+  "#",
+  "$",
+  "%",
+  "&",
+  "!",
+  "<",
+  ">",
+  "/",
 ];
 
 interface CharState {
@@ -50,15 +88,18 @@ export function GlitchDecryptText({
     return RAW_GLYPHS[Math.floor(Math.random() * RAW_GLYPHS.length)] ?? "X";
   }, []);
 
-  // Inicia já em estado de scramble para o efeito ser visível instantaneamente no primeiro frame
+  // Inicia já em estado de scramble para o efeito ser visível no primeiro frame.
+  // Os glifos iniciais são determinísticos (sem Math.random) para o HTML do
+  // servidor bater com o primeiro render do navegador (sem hydration mismatch);
+  // o embaralhamento aleatório começa só depois de montar.
   const [charStates, setCharStates] = useState<CharState[]>(() =>
-    chars.map((char) => ({
+    chars.map((char, i) => ({
       target: char,
-      current: char === " " ? " " : RAW_GLYPHS[Math.floor(Math.random() * RAW_GLYPHS.length)] ?? "X",
+      current: char === " " ? " " : (RAW_GLYPHS[(i * 7 + 3) % RAW_GLYPHS.length] ?? "X"),
       resolved: char === " ",
       flash: false,
-      colorGlitch: Math.random() > 0.5,
-    }))
+      colorGlitch: i % 2 === 0,
+    })),
   );
 
   const isAnimatingRef = useRef(false);
@@ -109,12 +150,17 @@ export function GlitchDecryptText({
         resolved: char === " ",
         flash: false,
         colorGlitch: Math.random() > 0.6,
-      }))
+      })),
     );
 
     timerRef.current = window.setInterval(() => {
       const elapsed = Date.now() - startTime;
-      const { stagger: stag, loop: lp, pauseDuration: pause, onComplete: completeFn } = configRef.current;
+      const {
+        stagger: stag,
+        loop: lp,
+        pauseDuration: pause,
+        onComplete: completeFn,
+      } = configRef.current;
 
       setCharStates((prev) => {
         let allDone = true;
@@ -130,9 +176,7 @@ export function GlitchDecryptText({
               // Acabou de resolver -> ativa flash de brilho intenso
               const flashTimer = window.setTimeout(() => {
                 setCharStates((currentStates) =>
-                  currentStates.map((s, i) =>
-                    i === idx ? { ...s, flash: false } : s
-                  )
+                  currentStates.map((s, i) => (i === idx ? { ...s, flash: false } : s)),
                 );
               }, 300);
               flashTimersRef.current.push(flashTimer);
@@ -202,18 +246,23 @@ export function GlitchDecryptText({
       className={cn(
         "inline-flex items-center justify-center select-none font-display uppercase tracking-tight transition-transform duration-300",
         triggerOnHover ? "cursor-pointer" : "cursor-default",
-        className
+        className,
       )}
       onMouseEnter={triggerOnHover ? startDecryption : undefined}
     >
       {charStates.map((item, index) => {
         if (item.target === " ") {
-          return <span key={index} className="inline-block w-[0.28em]">&nbsp;</span>;
+          return (
+            <span key={index} aria-hidden="true" className="inline-block w-[0.28em]">
+              &nbsp;
+            </span>
+          );
         }
 
         return (
           <span
             key={index}
+            aria-hidden="true"
             className={cn(
               "relative inline-block transition-all duration-150 transform-gpu text-center",
               item.resolved
@@ -221,11 +270,11 @@ export function GlitchDecryptText({
                 : cn(
                     "font-mono text-muted-foreground/80 font-bold",
                     item.colorGlitch && "text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.85)]",
-                    glitchClassName
+                    glitchClassName,
                   ),
               item.flash &&
                 "text-white scale-105 drop-shadow-[0_0_24px_rgba(255,255,255,1)] brightness-150 z-10",
-              characterClassName
+              characterClassName,
             )}
           >
             {item.current}

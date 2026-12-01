@@ -4,16 +4,20 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { motion } from "motion/react";
-import { useEffect, type ReactNode } from "react";
+import { MotionConfig } from "motion/react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Nav } from "../components/site/Nav";
 import { Footer } from "../components/site/Footer";
+import { SmoothScroll } from "../components/motion/SmoothScroll";
+import { CustomCursor } from "../components/motion/CustomCursor";
+import { PageTransition } from "../components/motion/PageTransition";
+import { ScrollProgressBar } from "../components/motion/primitives";
+import { useReducedMotionSafe } from "../components/motion/reducedMotion";
 
 function NotFoundComponent() {
   return (
@@ -86,18 +90,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "SUBVERSE — Para os que não se encaixam" },
       {
         property: "og:description",
-        content: "Marca brasileira de streetwear underground. Ciclo, ruptura e transformação sob o símbolo do Ouroboros.",
+        content:
+          "Marca brasileira de streetwear underground. Ciclo, ruptura e transformação sob o símbolo do Ouroboros.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "SUBVERSE" },
-      { property: "og:image", content: "/ouroboros-official.png" },
+      { property: "og:image", content: "/ouroboros.png" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "SUBVERSE — Para os que não se encaixam" },
       {
         name: "twitter:description",
-        content: "Marca brasileira de streetwear underground. Não é sobre o que você veste, é sobre o que você se torna.",
+        content:
+          "Marca brasileira de streetwear underground. Não é sobre o que você veste, é sobre o que você se torna.",
       },
-      { name: "twitter:image", content: "/ouroboros-official.png" },
+      { name: "twitter:image", content: "/ouroboros.png" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -135,34 +141,10 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function ScrollToTop() {
-  const routerState = useRouterState();
-  const currentPath = routerState.location.pathname;
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.scrollTo(0, 0);
-    }
-  }, [currentPath]);
-
-  return null;
-}
-
-function PageTransitionWrapper({ children }: { children: ReactNode }) {
-  const routerState = useRouterState();
-  const currentPath = routerState.location.pathname;
-
-  return (
-    <motion.div
-      key={currentPath}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full flex-1"
-    >
-      {children}
-    </motion.div>
-  );
+/** Movimento reduzido: transforms viram instantâneos, opacidade continua suave. */
+function MotionPreferences({ children }: { children: ReactNode }) {
+  const reduce = useReducedMotionSafe();
+  return <MotionConfig reducedMotion={reduce ? "always" : "never"}>{children}</MotionConfig>;
 }
 
 function RootComponent() {
@@ -170,16 +152,22 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ScrollToTop />
-      <div className="relative min-h-screen flex flex-col justify-between bg-background text-foreground selection:bg-foreground selection:text-background">
-        <Nav />
-        <main className="flex-1 flex flex-col">
-          <PageTransitionWrapper>
-            <Outlet />
-          </PageTransitionWrapper>
-        </main>
-        <Footer />
-      </div>
+      <MotionPreferences>
+        <SmoothScroll>
+          <ScrollProgressBar />
+          <div className="relative min-h-screen flex flex-col justify-between bg-background text-foreground selection:bg-foreground selection:text-background">
+            <Nav />
+            <main className="flex-1 flex flex-col">
+              <div className="w-full flex-1">
+                <Outlet />
+              </div>
+            </main>
+            <Footer />
+          </div>
+          <PageTransition />
+          <CustomCursor />
+        </SmoothScroll>
+      </MotionPreferences>
     </QueryClientProvider>
   );
 }

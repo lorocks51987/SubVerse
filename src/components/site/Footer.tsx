@@ -1,12 +1,13 @@
+import { useReducedMotionSafe } from "@/components/motion/reducedMotion";
 import { Link } from "@tanstack/react-router";
-import { motion, useSpring, useReducedMotion } from "motion/react";
+import { motion, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Ouroboros } from "@/components/Ouroboros";
 import { Logo } from "@/components/Logo";
 import { Reveal, ClipReveal } from "@/components/site/Reveal";
 
 export function Footer() {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotionSafe();
   const footerRef = useRef<HTMLElement>(null);
 
   // Mouse tracking ultra-sutil — apenas desktop, máximo ±5px e ±2deg
@@ -52,7 +53,9 @@ export function Footer() {
                   <p className="tech text-muted-foreground text-xs">
                     SUBVERSE — SÃO PAULO — BRASIL
                   </p>
-                  <p className="tech text-foreground font-bold text-xs mt-0.5">IDENTIDADE OFICIAL</p>
+                  <p className="tech text-foreground font-bold text-xs mt-0.5">
+                    IDENTIDADE OFICIAL
+                  </p>
                 </div>
               </div>
             </Reveal>

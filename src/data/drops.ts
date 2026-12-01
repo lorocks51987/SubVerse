@@ -201,4 +201,3 @@ export const activeDrop = drops[0]!;
 export function getDrop(slug: string) {
   return drops.find((d) => d.slug === slug);
 }
-

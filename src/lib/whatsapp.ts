@@ -4,7 +4,7 @@
  */
 
 // Contatos Oficiais (Configuração única da marca)
-export const SUBVERSE_WHATSAPP_NUMBER = ""; // Preencher com o número internacional oficial (ex: "5511999999999")
+export const SUBVERSE_WHATSAPP_NUMBER = "5514997507665"; // Número oficial (formato internacional, só dígitos)
 export const SUBVERSE_INSTAGRAM_URL = "https://instagram.com/subverse.cc";
 export const SUBVERSE_SHOP_URL = ""; // Reservado para futura loja/e-commerce próprio
 
@@ -40,16 +40,14 @@ export function getWhatsAppAcquireUrl({
 
   // Montagem da mensagem estruturada para o WhatsApp
   const formattedPrice =
-    typeof price === "number"
-      ? `R$ ${price.toFixed(2).replace(".", ",")}`
-      : price;
+    typeof price === "number" ? `R$ ${price.toFixed(2).replace(".", ",")}` : price;
 
   const lines = [
-    `Olá, SubVerse. Gostaria de adquirir o artefato:`,
+    `Olá, SubVerse! Quero comprar esta peça:`,
     `• Coleção: ${dropName}`,
     `• Peça: ${pieceName}${pieceCode ? ` (${pieceCode})` : ""}`,
     formattedPrice ? `• Valor: ${formattedPrice}` : "",
-    size ? `• Tamanho selecionado: ${size}` : "",
+    size ? `• Tamanho: ${size}` : "",
   ].filter(Boolean);
 
   const message = encodeURIComponent(lines.join("\n"));
@@ -61,3 +59,27 @@ export function getWhatsAppAcquireUrl({
   return `https://wa.me/${SUBVERSE_WHATSAPP_NUMBER}?text=${message}`;
 }
 
+/** Monta o link do WhatsApp (com ou sem número oficial configurado). */
+function buildWhatsAppUrl(text: string): string {
+  const message = encodeURIComponent(text);
+  return SUBVERSE_WHATSAPP_NUMBER
+    ? `https://wa.me/${SUBVERSE_WHATSAPP_NUMBER}?text=${message}`
+    : `https://wa.me/?text=${message}`;
+}
+
+/** Link para pedir aviso de lançamento de uma peça ainda não disponível. */
+export function getWhatsAppNotifyUrl({
+  pieceName,
+  dropName = "DROP 001 — MOLDADOS",
+}: {
+  pieceName: string;
+  dropName?: string;
+}): string {
+  return buildWhatsAppUrl(
+    [
+      `Olá, SubVerse! Quero ser avisado(a) no lançamento:`,
+      `• Coleção: ${dropName}`,
+      `• Peça: ${pieceName}`,
+    ].join("\n"),
+  );
+}

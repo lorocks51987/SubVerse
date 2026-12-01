@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import infinityImg from "@/assets/ouroboros-infinity.png";
+import infinityImg from "@/assets/ouroboros-infinity.webp";
 
 type OuroborosInfinityProps = {
   className?: string;

@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import ouroborosImg from "@/assets/ouroboros-official.png";
+import ouroborosImg from "@/assets/ouroboros.webp";
 
 export type OuroborosVariant = "intact" | "fragmented" | "forming" | "deteriorated";
 
