@@ -1,4 +1,4 @@
-import { useReducedMotionSafe } from "./reducedMotion";
+import { useComfortReducedMotion } from "./reducedMotion";
 import { useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -28,7 +28,7 @@ function labelFor(pathname: string) {
 
 export function PageTransition() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const reduce = useReducedMotionSafe();
+  const reduce = useComfortReducedMotion();
   const first = useRef(true);
   const [shown, setShown] = useState<{ key: number; label: string } | null>(null);
 

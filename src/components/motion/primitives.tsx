@@ -1,7 +1,7 @@
 import { useReducedMotionSafe } from "./reducedMotion";
 /**
  * SUBVERSE — Primitivas de motion editorial.
- * Tudo aqui respeita prefers-reduced-motion e degrada para conteúdo estático.
+ * O movimento de conteúdo é para todos (ver motion/reducedMotion.ts).
  */
 import {
   motion,

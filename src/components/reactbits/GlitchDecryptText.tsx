@@ -269,11 +269,10 @@ export function GlitchDecryptText({
                 ? "text-foreground font-display"
                 : cn(
                     "font-mono text-muted-foreground/80 font-bold",
-                    item.colorGlitch && "text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.85)]",
+                    item.colorGlitch && "text-white",
                     glitchClassName,
                   ),
-              item.flash &&
-                "text-white scale-105 drop-shadow-[0_0_24px_rgba(255,255,255,1)] brightness-150 z-10",
+              item.flash && "text-white z-10",
               characterClassName,
             )}
           >

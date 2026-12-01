@@ -1,6 +1,5 @@
 import { useReducedMotionSafe } from "@/components/motion/reducedMotion";
 import heroEditorial from "@/assets/hero-editorial.jpg";
-import { Logo } from "@/components/Logo";
 import { Ouroboros } from "@/components/Ouroboros";
 import { GlitchDecryptText } from "@/components/reactbits/GlitchDecryptText";
 import {
@@ -14,7 +13,7 @@ import {
   VelocityMarquee,
 } from "@/components/motion/primitives";
 import { EASE_EDITORIAL, useMediaQuery, useScrollProgress } from "@/components/motion/hooks";
-import { AsciiProgress } from "@/components/site/AsciiProgress";
+import { FinalCta, Lookbook, Portals } from "@/components/site/HomeSections";
 import { ProductDropShowcase } from "@/components/site/ProductDropShowcase";
 import { Reveal } from "@/components/site/Reveal";
 import { SizeGuideModal } from "@/components/site/SizeGuideModal";
@@ -47,9 +46,9 @@ export const Route = createFileRoute("/")({
 const CHAPTERS = [
   { id: "inicio", label: "INÍCIO" },
   { id: "pecas", label: "PEÇAS" },
+  { id: "lookbook", label: "LOOKBOOK" },
   { id: "manifesto", label: "MANIFESTO" },
   { id: "drop", label: "DROP 001" },
-  { id: "ciclo", label: "CICLO" },
   { id: "universo", label: "UNIVERSO" },
 ];
 
@@ -64,6 +63,8 @@ function Home() {
       <Hero />
 
       <ProductsGallery />
+
+      <Lookbook />
 
       <Pinned
         id="manifesto"
@@ -115,16 +116,17 @@ function Home() {
         </div>
       </section>
 
-      <div className="border-y border-border/40 py-6 md:py-10">
+      {/* Faixa invertida: momento de contraste */}
+      <div className="bg-foreground py-5 text-background md:py-8 [&_img]:invert">
         <VelocityMarquee
           text="PARA OS QUE NÃO SE ENCAIXAM"
-          className="font-display text-6xl uppercase leading-none text-foreground md:text-[9rem]"
+          className="font-display text-6xl uppercase leading-none md:text-[9rem]"
         />
       </div>
 
-      <CycleSection />
+      <Portals />
 
-      <UniversePortal />
+      <FinalCta />
 
       <SizeGuideModal isOpen={isSizeGuideOpen} onClose={() => setIsSizeGuideOpen(false)} />
     </div>
@@ -138,18 +140,20 @@ function Hero() {
   const ref = useRef<HTMLElement>(null);
   const scrollYProgress = useScrollProgress({ target: ref, offset: ["start start", "end end"] });
 
-  // Hero original da SubVerse:
-  // Fase 1 (0 → 0.65): Ouroboros cresce e gira suavemente, texto 100% visível
-  // Fase 2 (0.65 → 1): dissolução gradual ao chegar na próxima seção
+  // Hero original, polido:
+  // Fase 1 (0 → 0.45): cobra gira e cresce devagar, título 100% legível
+  // Fase 2 (0.45 → 1): zoom alto para o meio da cobra até ela atravessar a tela e sumir
   const ringScale = useTransform(
     scrollYProgress,
-    [0, 0.65, 1],
-    reduce ? [1, 1, 1] : [1, 1.25, 1.38],
+    [0, 0.45, 1],
+    reduce ? [1, 1, 1] : [1, 1.25, 3.2],
   );
-  const ringRotate = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 60]);
-  const ringOpacity = useTransform(scrollYProgress, [0, 0.65, 1], [0.75, 0.55, 0]);
-  const titleY = useTransform(scrollYProgress, [0, 0.65, 1], reduce ? [0, 0, 0] : [0, 0, -28]);
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.6, 1], [1, 1, 0]);
+  // O giro é controlado só pelo scroll (parada, a cobra fica imóvel)
+  const ringRotate = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 180]);
+  const ringOpacity = useTransform(scrollYProgress, [0, 0.55, 0.95], [0.95, 0.85, 0]);
+  const glowOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
+  const titleY = useTransform(scrollYProgress, [0, 0.45, 0.75], reduce ? [0, 0, 0] : [0, 0, -40]);
+  const titleOpacity = useTransform(scrollYProgress, [0, 0.45, 0.7], [1, 1, 0]);
 
   // Parallax sutil com o mouse (desktop)
   const mx = useSpring(0, { stiffness: 35, damping: 28 });
@@ -157,20 +161,27 @@ function Hero() {
   useEffect(() => {
     if (reduce || window.matchMedia("(pointer: coarse)").matches) return;
     const onMove = (e: MouseEvent) => {
-      mx.set((e.clientX / window.innerWidth - 0.5) * 12);
-      my.set((e.clientY / window.innerHeight - 0.5) * 12);
+      mx.set((e.clientX / window.innerWidth - 0.5) * 14);
+      my.set((e.clientY / window.innerHeight - 0.5) * 14);
     };
     window.addEventListener("mousemove", onMove, { passive: true });
     return () => window.removeEventListener("mousemove", onMove);
   }, [reduce, mx, my]);
 
   return (
-    <section id="inicio" ref={ref} className="relative h-[200vh]">
-      <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-5">
-        {/* Ouroboros — protagonista do hero */}
+    <section id="inicio" ref={ref} className="relative h-[220vh]">
+      <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-background px-5">
+        {/* Brilho suave atrás da cobra */}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: glowOpacity }}
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[110vmin] w-[110vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.10)_0%,rgba(255,255,255,0.03)_38%,transparent_65%)]"
+        />
+
+        {/* Ouroboros — gira e dá zoom no meio dele */}
         <motion.div
           style={{ scale: ringScale, rotate: ringRotate, opacity: ringOpacity, x: mx, y: my }}
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[78vmin] w-[78vmin] -translate-x-1/2 -translate-y-1/2 will-change-transform"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[90vmin] w-[90vmin] -translate-x-1/2 -translate-y-1/2 will-change-transform"
         >
           <Ouroboros
             variant="intact"
@@ -189,11 +200,11 @@ function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.9, ease: EASE_EDITORIAL }}
-            className="display-xl select-none font-bold tracking-tight text-foreground"
+            className="select-none font-display text-[clamp(3.5rem,17vw,15rem)] font-bold uppercase leading-[0.82] tracking-tight text-foreground"
           >
             <GlitchDecryptText
               text="SUBVERSE"
-              className="display-xl select-none font-bold tracking-tight text-foreground"
+              className="font-display text-[clamp(3.5rem,17vw,15rem)] font-bold uppercase leading-[0.82] tracking-tight text-foreground"
               speed={65}
               duration={2200}
               stagger={200}
@@ -213,7 +224,6 @@ function Hero() {
             </p>
           </motion.div>
 
-          {/* Caminho direto para as peças */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -333,7 +343,7 @@ function GalleryCard({ product, index }: { product: Product; index: number }) {
           alt={`${product.name} — ${product.subtitle}`}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover grayscale contrast-110 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
         />
         <span className="tech absolute left-3 top-3 bg-background/90 px-2 py-1 font-mono text-[0.6rem] font-bold text-foreground">
           0{index + 1}
@@ -549,147 +559,5 @@ function DropScene({ progress }: { progress: MotionValue<number> }) {
         </Link>
       </motion.div>
     </div>
-  );
-}
-
-/* ───────────────────────────────── CICLO / ESCASSEZ ─────────────────────────────── */
-
-function CycleSection() {
-  return (
-    <section
-      id="ciclo"
-      className="border-t border-border/40 bg-neutral-950 px-5 py-16 md:px-8 md:py-36"
-    >
-      <div className="mx-auto grid max-w-[1600px] items-center gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="space-y-6 lg:col-span-7">
-          <span className="tech block font-mono text-xs text-muted-foreground">REGRA DO CICLO</span>
-          <SplitReveal
-            as="h3"
-            text="Edição estrita. Feita para quem não espera uma segunda chance."
-            className="display-lg block text-3xl leading-[0.92] text-foreground sm:text-5xl md:text-6xl"
-          />
-          <Reveal delay={0.2}>
-            <p className="max-w-[54ch] text-sm leading-relaxed text-muted-foreground md:text-base">
-              Tiragem estritamente limitada por peça. Sem reposição. Quando a tiragem for encerrada,
-              este capítulo será arquivado definitivamente.
-            </p>
-          </Reveal>
-          <Reveal delay={0.3}>
-            <Magnetic>
-              <Link
-                to="/products"
-                data-cursor="LOJA"
-                className="tech flex min-h-[48px] items-center border border-foreground bg-foreground px-6 text-xs font-bold tracking-wider text-background transition-colors hover:bg-background hover:text-foreground"
-              >
-                VER PEÇAS À VENDA →
-              </Link>
-            </Magnetic>
-          </Reveal>
-        </div>
-        <Reveal delay={0.15} className="lg:col-span-5">
-          <AsciiProgress />
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-/* ───────────────────────────────── UNIVERSO ─────────────────────────────────────── */
-
-const PORTALS = [
-  {
-    to: "/universe" as const,
-    index: "01 — PILARES",
-    title: "O Universo",
-    body: "Subverso, Subversão e Ouroboros. A trindade conceitual da marca.",
-    cta: "ACESSAR",
-  },
-  {
-    to: "/manifesto" as const,
-    index: "02 — POSTULADO",
-    title: "O Manifesto",
-    body: '"Não é sobre o que você veste. É sobre o que você se torna." O documento.',
-    cta: "LER",
-  },
-  {
-    to: "/archive" as const,
-    index: "03 — REGISTROS",
-    title: "O Arquivo",
-    body: "Capítulos encerrados, peças históricas e tiragens extintas.",
-    cta: "ABRIR",
-  },
-];
-
-function UniversePortal() {
-  const photo = currentProducts[1]?.images[0]?.src ?? heroEditorial;
-  return (
-    <section id="universo" className="border-t border-border/40 px-5 py-16 md:px-8 md:py-36">
-      <div className="mx-auto max-w-[1600px]">
-        <div className="grid items-center gap-8 md:grid-cols-12 md:gap-12">
-          <div className="space-y-5 md:col-span-6">
-            <span className="tech block font-mono text-xs text-muted-foreground">
-              CÓDIGO DE RECONHECIMENTO
-            </span>
-            <SplitReveal
-              as="h2"
-              text="Você reconhece os seus."
-              className="display-lg block text-5xl text-foreground sm:text-7xl md:text-8xl"
-            />
-            <Reveal delay={0.2}>
-              <p className="max-w-[48ch] text-sm leading-relaxed text-muted-foreground md:text-base">
-                Pessoas que compartilham a mesma inquietação reconhecem umas às outras. O símbolo na
-                etiqueta, a textura da matéria pesada e a recusa do padrão são a nossa linguagem
-                comum.
-              </p>
-            </Reveal>
-            <Reveal delay={0.3}>
-              <div className="flex items-center gap-8 pt-4">
-                <Logo className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
-                <span className="h-14 w-px bg-border/60" />
-                <Ouroboros className="spin-slower h-16 w-16 shrink-0 text-foreground/85 sm:h-20 sm:w-20" />
-              </div>
-            </Reveal>
-          </div>
-          <div className="md:col-span-5 md:col-start-8">
-            <ParallaxImage
-              src={photo}
-              alt="SubVerse na rua"
-              className="aspect-[4/3] w-full bg-neutral-950 md:aspect-[4/5]"
-              imgClassName="grayscale contrast-110"
-              speed={0.14}
-            />
-          </div>
-        </div>
-
-        <div className="mt-14 grid border-t border-border/40 md:mt-32 md:grid-cols-3">
-          {PORTALS.map((p, i) => (
-            <Reveal key={p.to} delay={i * 0.08}>
-              <Link
-                to={p.to}
-                data-cursor={p.cta}
-                className="group relative flex flex-col justify-between overflow-hidden border-b border-border/40 px-1 py-7 md:min-h-[260px] md:p-6 md:border-b-0 md:border-r md:p-8 md:last:border-r-0"
-              >
-                <span className="absolute inset-0 origin-bottom scale-y-0 bg-foreground transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-y-100" />
-                <div className="relative">
-                  <span className="tech block font-mono text-[0.65rem] text-muted-foreground transition-colors duration-500 group-hover:text-background/70">
-                    {p.index}
-                  </span>
-                  <h4 className="mt-3 font-display text-4xl uppercase text-foreground transition-colors duration-500 group-hover:text-background md:text-5xl">
-                    {p.title}
-                  </h4>
-                  <p className="mt-3 max-w-[36ch] text-xs leading-relaxed text-muted-foreground transition-colors duration-500 group-hover:text-background/80">
-                    {p.body}
-                  </p>
-                </div>
-                <span className="tech relative mt-5 flex items-center gap-3 text-xs font-bold md:mt-8 text-foreground transition-colors duration-500 group-hover:text-background">
-                  {p.cta}
-                  <span className="block h-px w-6 bg-current transition-all duration-500 group-hover:w-16" />
-                </span>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
   );
 }

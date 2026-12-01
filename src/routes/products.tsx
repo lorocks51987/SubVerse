@@ -217,7 +217,7 @@ function ProductCard({
           height={1066}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover grayscale contrast-110 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
         />
         <span className="tech absolute left-3 top-3 bg-background/90 px-2 py-1 font-mono text-[0.6rem] font-bold text-foreground">
           PEÇA 0{index + 1}
@@ -361,7 +361,7 @@ function ProductPanel({
                   animate={{ clipPath: "inset(0% 0% 0% 0%)", scale: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.8, ease: EASE_CURTAIN }}
-                  className="absolute inset-0 h-full w-full object-cover grayscale contrast-110"
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
               </AnimatePresence>
               <span className="tech absolute bottom-3 left-3 bg-background/90 px-2 py-1 font-mono text-[0.6rem] text-foreground">
@@ -379,11 +379,7 @@ function ProductPanel({
                       : "border-border/40 opacity-50 hover:opacity-100"
                   }`}
                 >
-                  <img
-                    src={img.src}
-                    alt={img.label}
-                    className="h-full w-full object-cover grayscale"
-                  />
+                  <img src={img.src} alt={img.label} className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>

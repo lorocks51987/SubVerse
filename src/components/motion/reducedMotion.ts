@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 
 /**
- * SUBVERSE — preferência de movimento reduzido, segura para SSR.
+ * SUBVERSE — política de movimento.
  *
- * O servidor não sabe a preferência do usuário; se o primeiro render do
- * navegador já usasse o valor real, o HTML não bateria (hydration mismatch).
- * Por isso o hook começa em `false` (igual ao servidor) e só aplica a
- * preferência real depois de montar.
+ * Decisão da marca: as animações de conteúdo (giro e zoom do Ouroboros,
+ * textos surgindo, cenas do scroll) aparecem para TODOS. Muitos Windows vêm
+ * com "efeitos de animação" desligados, o que faria o site parecer parado.
+ *
+ * Para quem pede menos movimento no sistema, desligamos só o que pode
+ * incomodar: scroll suave (Lenis), cursor próprio e cortina entre páginas.
+ * Esses pontos usam `prefersReducedMotion()` / `useComfortReducedMotion()`.
  *
  * Em desenvolvimento, `localStorage.setItem("sv-force-motion", "1")` força o
  * motion completo mesmo com o sistema em movimento reduzido (para testes).
@@ -23,7 +26,16 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia(QUERY).matches;
 }
 
+/**
+ * Animações de conteúdo: sempre ligadas (ver política acima). Mantido como
+ * ponto único caso a marca queira voltar a respeitar a preferência do sistema.
+ */
 export function useReducedMotionSafe(): boolean {
+  return false;
+}
+
+/** Preferência real do sistema, segura para SSR (começa em false). */
+export function useComfortReducedMotion(): boolean {
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia(QUERY);
