@@ -60,7 +60,7 @@ export function getWhatsAppAcquireUrl({
 }
 
 /** Monta o link do WhatsApp (com ou sem número oficial configurado). */
-function buildWhatsAppUrl(text: string): string {
+export function buildWhatsAppUrl(text: string): string {
   const message = encodeURIComponent(text);
   return SUBVERSE_WHATSAPP_NUMBER
     ? `https://wa.me/${SUBVERSE_WHATSAPP_NUMBER}?text=${message}`

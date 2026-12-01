@@ -18,6 +18,7 @@ const LABELS: Record<string, string> = {
   "/manifesto": "MANIFESTO",
   "/universe": "UNIVERSE",
   "/archive": "ARCHIVE",
+  "/monte": "MONTE SUA PEÇA",
 };
 
 function labelFor(pathname: string) {

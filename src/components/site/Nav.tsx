@@ -7,6 +7,7 @@ import { Magnetic } from "@/components/motion/primitives";
 
 // Links editoriais (Universo SubVerse). A LOJA fica separada, como ação principal.
 const secondaryLinks = [
+  { label: "MONTE A SUA", to: "/monte", params: {} },
   { label: "DROPS", to: "/drops/$slug", params: { slug: "001" } },
   { label: "UNIVERSE", to: "/universe", params: {} },
   { label: "ARCHIVE", to: "/archive", params: {} },

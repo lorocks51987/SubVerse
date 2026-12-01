@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArchiveRouteImport } from './routes/archive'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
+import { Route as MonteRouteImport } from './routes/monte'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as UniverseRouteImport } from './routes/universe'
 import { Route as DropsSlugRouteImport } from './routes/drops.$slug'
@@ -29,6 +30,11 @@ const ArchiveRoute = ArchiveRouteImport.update({
 const ManifestoRoute = ManifestoRouteImport.update({
   id: '/manifesto',
   path: '/manifesto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MonteRoute = MonteRouteImport.update({
+  id: '/monte',
+  path: '/monte',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsRoute = ProductsRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/archive': typeof ArchiveRoute
   '/manifesto': typeof ManifestoRoute
+  '/monte': typeof MonteRoute
   '/products': typeof ProductsRoute
   '/universe': typeof UniverseRoute
   '/drops/$slug': typeof DropsSlugRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/archive': typeof ArchiveRoute
   '/manifesto': typeof ManifestoRoute
+  '/monte': typeof MonteRoute
   '/products': typeof ProductsRoute
   '/universe': typeof UniverseRoute
   '/drops/$slug': typeof DropsSlugRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/archive': typeof ArchiveRoute
   '/manifesto': typeof ManifestoRoute
+  '/monte': typeof MonteRoute
   '/products': typeof ProductsRoute
   '/universe': typeof UniverseRoute
   '/drops/$slug': typeof DropsSlugRoute
@@ -75,15 +84,28 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/archive' | '/manifesto' | '/products' | '/universe' | '/drops/$slug'
+    | '/'
+    | '/archive'
+    | '/manifesto'
+    | '/monte'
+    | '/products'
+    | '/universe'
+    | '/drops/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/archive' | '/manifesto' | '/products' | '/universe' | '/drops/$slug'
+    | '/'
+    | '/archive'
+    | '/manifesto'
+    | '/monte'
+    | '/products'
+    | '/universe'
+    | '/drops/$slug'
   id:
     | '__root__'
     | '/'
     | '/archive'
     | '/manifesto'
+    | '/monte'
     | '/products'
     | '/universe'
     | '/drops/$slug'
@@ -93,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ArchiveRoute: typeof ArchiveRoute
   ManifestoRoute: typeof ManifestoRoute
+  MonteRoute: typeof MonteRoute
   ProductsRoute: typeof ProductsRoute
   UniverseRoute: typeof UniverseRoute
   DropsSlugRoute: typeof DropsSlugRoute
@@ -119,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/manifesto'
       fullPath: '/manifesto'
       preLoaderRoute: typeof ManifestoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/monte': {
+      id: '/monte'
+      path: '/monte'
+      fullPath: '/monte'
+      preLoaderRoute: typeof MonteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products': {
@@ -149,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ArchiveRoute: ArchiveRoute,
   ManifestoRoute: ManifestoRoute,
+  MonteRoute: MonteRoute,
   ProductsRoute: ProductsRoute,
   UniverseRoute: UniverseRoute,
   DropsSlugRoute: DropsSlugRoute,
