@@ -1,91 +1,32 @@
 # SUBVERSE
 
-> **PARA OS QUE NÃO SE ENCAIXAM.**  
-> Marca brasileira de streetwear underground.
+> **PARA OS QUE NÃO SE ENCAIXAM.**
+> Site da SubVerse — marca brasileira de streetwear underground.
 
----
+## Documentação
 
-## 🏛️ Arquitetura do Projeto
+| Documento | Para quê |
+|---|---|
+| [PRD.md](PRD.md) | O que o site precisa fazer e por quê (requisitos, métricas, roadmap) |
+| [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) | Catálogo, preços, medidas, pedidos via WhatsApp, drops, configurador, licenças |
+| [DESIGN.md](DESIGN.md) | Sistema visual, componentes, motion e regras de performance |
+| [ARQUITETURA.md](ARQUITETURA.md) | Stack, estrutura de pastas, rotas, tarefas comuns e checklist |
+| [AGENTS.md](AGENTS.md) | Diretrizes para agentes de IA que trabalham no projeto |
 
-O projeto está organizado em três camadas complementares:
-
-1. **Universo SubVerse** (`src/routes/`, `src/data/drops.ts`):
-   - Drops conceituais limitados com narrativa completa: _Conceito_, _História_, _Símbolo_, _Ouroboros_, _Processo_, _Artefato_, _Edição_ e _Aquisição_.
-   - Manifesto, Universo e Arquivo histórico.
-2. **Current Commerce** (`src/routes/products.tsx`, `src/data/products.ts`):
-   - Catálogo comercial com fotografias reais das camisetas oversized (Algodão 240g e Suedine Premium) para geração de caixa.
-3. **Legacy Beta** (`legacy/beta/`):
-   - Protótipo histórico em HTML/CSS/JS mantido para preservação de referências.
-
----
-
-## 🛠️ Stack Tecnológica
-
-- **React 19**
-- **Vite 8**
-- **TanStack Start & TanStack Router** (File-based routing com strict types)
-- **Tailwind CSS v4** (Design system com variáveis tipográficas Anton, Archivo, JetBrains Mono)
-- **Motion** (Framer Motion v13)
-- **Radix UI**
-- **TypeScript 5.8**
-
----
-
-## 🚀 Como Executar
-
-Dentro do diretório `subverse-ouroboros-unbound`:
+## Rodando
 
 ```bash
-# 1. Instalar dependências
 npm install
-
-# 2. Executar em modo desenvolvimento
-npm run dev
-
-# 3. Gerar build de produção
-npm run build
-
-# 4. Checagem de tipos
-npx tsc --noEmit
+npm run dev       # desenvolvimento
+npm run build     # produção (.output/)
+npx tsc --noEmit  # tipos
+npx eslint src    # lint
 ```
 
----
+## Páginas
 
-## 📂 Estrutura de Pastas
+`/` Home · `/products` Loja · `/monte` Monte sua peça (3D) · `/drops/001` Drop 001 · `/manifesto` · `/universe` · `/archive`
 
-```
-/
-├── docs/
-│   ├── brand/
-│   └── development/
-├── legacy/
-│   └── beta/
-└── subverse-ouroboros-unbound/
-    ├── public/
-    │   ├── favicon.ico
-    │   └── ouroboros.svg
-    ├── src/
-    │   ├── assets/
-    │   │   ├── brand/
-    │   │   ├── editorial/
-    │   │   └── products/
-    │   ├── components/
-    │   │   ├── Ouroboros.tsx
-    │   │   └── site/
-    │   ├── data/
-    │   │   ├── drops.ts
-    │   │   └── products.ts
-    │   ├── routes/
-    │   │   ├── __root.tsx
-    │   │   ├── index.tsx
-    │   │   ├── drops.$slug.tsx
-    │   │   ├── products.tsx
-    │   │   ├── universe.tsx
-    │   │   ├── manifesto.tsx
-    │   │   └── archive.tsx
-    │   └── styles.css
-```
+## Créditos
 
----
-
-© SUBVERSE — Todos os direitos reservados.
+Modelo 3D base da camiseta: "Tshirt" por [Tabbuso](https://sketchfab.com/Tabbuso), licença [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
