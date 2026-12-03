@@ -303,6 +303,8 @@ function MontePage() {
                                         <img
                                           src={art.src}
                                           alt=""
+                                          loading="lazy"
+                                          decoding="async"
                                           className="h-3/5 w-3/5 object-contain"
                                         />
                                       )}

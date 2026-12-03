@@ -100,7 +100,8 @@ function createWordmarkTexture() {
 
 /* ───────────────────────────────── decals ────────────────────────────────── */
 
-const SLEEVE_AZIMUTH = 0.65;
+/** Ângulo (rad) de onde se vê a face externa da manga: câmera e raio da estampa. */
+const SLEEVE_AZIMUTH = 1.2;
 const raycaster = new THREE.Raycaster();
 
 /**

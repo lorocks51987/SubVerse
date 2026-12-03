@@ -4,6 +4,12 @@
 
 import ouroborosArt from "@/assets/ouroboros.webp";
 import logoArt from "@/assets/logo.webp";
+import olhoArt from "@/assets/prints/olho-farpado.webp";
+import sprayArt from "@/assets/prints/mao-spray.webp";
+import moldeArt from "@/assets/prints/molde-rachado.webp";
+import fraseArt from "@/assets/prints/frase-encaixam.webp";
+import goticoArt from "@/assets/prints/letreiro-gotico.webp";
+import ouroGrafiteArt from "@/assets/prints/ouroboros-grafite.webp";
 
 export type TeeColor = {
   id: string;
@@ -53,9 +59,10 @@ export const PLACEMENTS: Placement[] = [
     id: "manga",
     name: "Manga",
     side: "sleeve",
-    position: [0.77, 0.73],
-    size: 0.14,
-    angle: -20,
+    // Centro da face externa da manga (ela pende quase reta ao lado do corpo)
+    position: [0.8, 0.48],
+    size: 0.13,
+    angle: 0,
     price: 12,
   },
 ];
@@ -70,10 +77,18 @@ export type PrintArt = {
 };
 
 // Estampas provisórias — serão trocadas pelas estampas autorais da marca.
+// As de src/assets/prints/ foram geradas com IA (Google Flow) só para o
+// protótipo: arte branca em fundo transparente (a cena tinge de branco/preto).
 export const PRINTS: PrintArt[] = [
   { id: "ouroboros", name: "Ouroboros", src: ouroborosArt, aspect: 1131 / 1200 },
   { id: "logo", name: "Logo SV", src: logoArt, aspect: 292 / 320 },
   { id: "wordmark", name: "SUBVERSE", src: "wordmark", aspect: 0.28 },
+  { id: "olho", name: "Olho farpado", src: olhoArt, aspect: 882 / 877 },
+  { id: "spray", name: "Spray", src: sprayArt, aspect: 1022 / 1024 },
+  { id: "molde", name: "Fora do molde", src: moldeArt, aspect: 984 / 913 },
+  { id: "frase", name: "Não se encaixam", src: fraseArt, aspect: 974 / 981 },
+  { id: "gotico", name: "Gótico", src: goticoArt, aspect: 648 / 973 },
+  { id: "ouro-grafite", name: "Ouroboros spray", src: ouroGrafiteArt, aspect: 763 / 684 },
 ];
 
 export const BASE_PRICE = 129.9;

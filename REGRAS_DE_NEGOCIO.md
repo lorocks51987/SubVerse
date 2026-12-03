@@ -116,7 +116,7 @@ Fonte no código: `src/data/customizer.ts`
 
 **RN-6.1** Preço = peça base + soma dos locais estampados. É **estimado**; o valor final é confirmado na conversa.
 **RN-6.2** Tamanho da estampa ajustável de 60% a 130% do tamanho base do local (limites reais dependem da área de impressão).
-**RN-6.3** Estampas disponíveis: somente da SubVerse (hoje provisórias: Ouroboros, Logo SV, letreiro SUBVERSE; serão trocadas pelas autorais).
+**RN-6.3** Estampas disponíveis: somente da SubVerse (hoje provisórias: Ouroboros, Logo SV, letreiro SUBVERSE e seis artes geradas com IA para o protótipo — Olho farpado, Spray, Fora do molde, Não se encaixam, Gótico, Ouroboros spray; todas serão trocadas pelas autorais). Arte nova entra em `src/assets/prints/` como WebP branco com fundo transparente e é cadastrada em `PRINTS` (`src/data/customizer.ts`).
 **RN-6.4** Ao pedir, a imagem da peça montada é baixada para o cliente enviar na conversa.
 **RN-6.5** Upload de arte do cliente: **fora de escopo** até decisão (exige checagem de qualidade e termo de direitos).
 
