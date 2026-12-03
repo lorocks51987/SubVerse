@@ -38,7 +38,7 @@ src/
   components/
     motion/                # base de motion: Lenis, transição, cursor, primitivas, hooks
     customizer/TeeScene.tsx# cena 3D do "Monte sua peça" (lazy)
-    site/                  # Nav, Footer, Reveal, SizeGuideModal, ProductDropShowcase...
+    site/                  # Nav, Footer, Reveal, SizeGuideModal, HomeSections (lookbook, próximo drop, portais, chamada final)
     reactbits/             # GlitchDecryptText (título do hero)
   data/
     products.ts            # catálogo comercial (camada 2)

@@ -23,7 +23,7 @@
 | `--concrete` | `oklch(0.42 0 0)` | Superfícies "concreto" |
 | `--ink` | `oklch(0.05 0 0)` | Preto mais profundo |
 
-- Fotos de produto e editoriais em **escala de cinza** (`grayscale contrast-110`).
+- Fotos de produto e de rua em **cor**: a interface é preto e branco, e o contraste com as fotos coloridas de rua é o que dá energia ao site. Editoriais do drop podem continuar P&B.
 - Use as classes de token (`bg-background`, `text-foreground`…), nunca cores soltas.
 
 ## 3. Tipografia
@@ -34,7 +34,7 @@
 | **Archivo** | `font-sans` (padrão) | Parágrafos e descrições |
 | **JetBrains Mono** | `tech`, `font-mono` | Labels, metadados, botões, contadores |
 
-- Labels técnicos em **CAIXA ALTA** com espaçamento largo (`tech`).
+- Labels técnicos em **CAIXA ALTA** (`tech`: 11 px, espaçamento 0.18em). Nenhum rótulo menor que `text-[0.65rem]` — legibilidade no celular.
 - Títulos de compra curtos e legíveis; poesia fica no manifesto.
 
 ## 4. Layout e espaçamento
@@ -49,7 +49,7 @@
 - **Botão primário:** fundo branco, texto preto, Mono em caixa alta, altura ≥ 48 px; no hover inverte (preto com borda branca).
 - **Botão secundário:** só borda (`border-border/60`), texto branco.
 - **Pílulas de escolha** (tamanho, tecido, cor da estampa): o destaque branco **desliza** entre opções (`layoutId`).
-- **Card de produto:** foto 3:4 em cinza, selo "PEÇA 0X", gramatura, nome (Anton) + preço; hover dá **zoom na foto**; botão COMPRAR.
+- **Card de produto:** foto 3:4 em cor, selo "PEÇA 0X", gramatura, nome (Anton) + preço; hover dá **zoom na foto**; botão COMPRAR.
 - **Selo EM BREVE:** fundo branco, texto preto, uma linha (`whitespace-nowrap`).
 - **Painel de produto:** desliza da direita no desktop, sobe de baixo no celular.
 - **Tabela de medidas:** modal com tabela + desenho da camiseta indicando onde medir.
@@ -64,10 +64,12 @@
 - **Curvas:** `EASE_EDITORIAL [0.16, 1, 0.3, 1]` (entradas), `EASE_CURTAIN [0.76, 0, 0.24, 1]` (cortinas/wipes).
 
 ### 6.2 Momentos assinados (não alterar sem aprovação)
-- **Hero da Home:** Ouroboros a 75% de opacidade gira até 60° e cresce até 1,38× com o scroll; título parado e legível até 60% do trecho; depois tudo se dissolve. Título com glitch (`GlitchDecryptText`).
+- **Hero da Home:** fundo preto, sem foto. Ouroboros grande (90vmin) com brilho suave atrás; **o giro é só pelo scroll** (parado ele não se mexe), até 180°, enquanto dá zoom no meio até ~3,2× e some. Título SUBVERSE grande com glitch (`GlitchDecryptText`), parado e legível na primeira metade do trecho (180vh).
 - **Manifesto na Home:** frases surgem palavra por palavra, cursor "_" piscando, traços que se desenham, segunda frase pela direita, axioma com Ouroboros girando ao lado. Nem "seco" demais, nem desfocado.
 
 ### 6.3 Regras de performance (aprendidas — seguir sempre)
+- ✅ Cenas travadas curtas: hero 180vh, manifesto 240vh (200vh no celular), drop 200vh (160vh). Rolagem "presa" demais parece site lento.
+- ❌ `text-shadow`/`drop-shadow` grandes em títulos que se movem ou letras que piscam (repintura a cada quadro).
 - ❌ `backdrop-blur` em elementos fixos ou sobre conteúdo que rola.
 - ❌ `mix-blend-mode` em camadas grandes ou fixas (o grão não usa blend).
 - ❌ `will-change` em cada letra/palavra (cria centenas de camadas de GPU).
@@ -87,7 +89,7 @@
 
 ## 7. Imagens
 
-- WebP no tamanho exibido (logo 320 px, Ouroboros 1200 px). Fotos de produto JPEG ~1200×1600.
+- Tudo em WebP no tamanho exibido: logo 320 px, Ouroboros 1200 px, fotos de cards/mosaico 1000 px no lado maior; 1600 px só para foto de tela cheia (chamada final, cena do drop).
 - `loading="lazy"` e `decoding="async"` fora da primeira dobra.
 - Modelo 3D otimizado com gltf-transform (meshopt), ~200 KB.
 
@@ -107,7 +109,7 @@
 | ✅ Fazer | ❌ Evitar |
 |---|---|
 | Produto visível logo após o hero | Esconder a loja atrás de texto |
-| Fotos grandes em cinza | Cores fora do preto/branco |
+| Fotos de rua grandes e em cor | Cores na interface fora do preto/branco |
 | Testar em 375 px e com movimento reduzido | Efeito que só funciona no desktop |
 | Usar as primitivas de motion existentes | Criar animação ad-hoc com efeitos caros |
 | Mostrar "EM BREVE" em peça sem preço | Exibir "PREÇO A DEFINIR" como se fosse venda |

@@ -19,7 +19,8 @@ import finalSunset from "@/assets/products/current/1d040f67-cabf-46cc-86e2-a4feb
 import { useScrollProgress } from "@/components/motion/hooks";
 import { Magnetic, ParallaxImage, SplitReveal } from "@/components/motion/primitives";
 import { Reveal } from "@/components/site/Reveal";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { activeDrop } from "@/data/drops";
+import { buildWhatsAppUrl, getWhatsAppNotifyUrl } from "@/lib/whatsapp";
 
 /* ─────────────────────────────── LOOKBOOK ──────────────────────────────── */
 
@@ -71,7 +72,7 @@ export function Lookbook() {
     <section
       id="lookbook"
       ref={ref}
-      className="relative overflow-hidden border-t border-border/40 px-5 py-16 md:px-8 md:py-32"
+      className="relative overflow-hidden px-5 py-16 md:px-8 md:py-32"
     >
       {/* Letreiro gigante vazado deslizando por trás das fotos */}
       <motion.div
@@ -124,7 +125,7 @@ export function Lookbook() {
                 className="h-full w-full"
                 imgClassName="transition-[filter] duration-700 group-hover:brightness-110"
               />
-              <span className="tech pointer-events-none absolute left-3 top-3 bg-background/85 px-2 py-1 font-mono text-[0.6rem] font-bold text-foreground">
+              <span className="tech pointer-events-none absolute left-3 top-3 bg-background/85 px-2 py-1 font-mono text-[0.65rem] font-bold text-foreground">
                 LOOK 0{i + 1}
               </span>
               <span className="tech pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between bg-foreground px-3 py-2.5 font-mono text-[0.65rem] font-bold text-background transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0">
@@ -133,6 +134,99 @@ export function Lookbook() {
             </Link>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────────────────────── PRÓXIMO DROP ────────────────────────────── */
+
+/** Prévia enxuta do próximo capítulo: 3 peças, "em breve" e aviso pelo WhatsApp. */
+export function NextDrop() {
+  const pieces = activeDrop.pieces ?? [];
+  const dropName = `DROP ${activeDrop.number} — ${activeDrop.name}`;
+  const notify = getWhatsAppNotifyUrl({ pieceName: "todas as peças", dropName });
+
+  return (
+    <section id="proximo-drop" className="py-16 md:py-28">
+      <div className="mx-auto max-w-[1600px] px-5 md:px-8">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <span className="tech inline-flex items-center gap-2 font-mono text-xs">
+              <span className="whitespace-nowrap bg-foreground px-2 py-0.5 font-bold text-background">
+                EM BREVE
+              </span>
+              <span className="text-muted-foreground">PRÓXIMO DROP — CAPÍTULO I</span>
+            </span>
+            <SplitReveal
+              as="h2"
+              text="Peças do capítulo I"
+              className="display-lg mt-3 block text-4xl text-foreground sm:text-6xl md:text-7xl"
+            />
+          </div>
+          <Reveal delay={0.15} className="flex flex-col gap-3 sm:flex-row md:pb-2">
+            <a
+              href={notify}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="AVISAR"
+              className="tech flex min-h-[52px] items-center justify-center border border-foreground bg-foreground px-6 text-xs font-bold tracking-wider text-background transition-colors hover:bg-background hover:text-foreground"
+            >
+              ME AVISE NO LANÇAMENTO
+            </a>
+            <Link
+              to="/drops/$slug"
+              params={{ slug: activeDrop.slug }}
+              data-cursor="LER"
+              className="tech flex min-h-[52px] items-center justify-center border border-border/60 px-6 text-xs font-bold tracking-wider text-foreground transition-colors hover:border-foreground"
+            >
+              VER O CAPÍTULO →
+            </Link>
+          </Reveal>
+        </div>
+      </div>
+
+      {/* Celular: carrossel de arrastar · desktop: 3 colunas */}
+      <div className="mt-10 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 scrollbar-none md:mx-auto md:mt-14 md:grid md:max-w-[1600px] md:grid-cols-3 md:gap-6 md:overflow-visible md:px-8">
+        {pieces.map((piece, i) => (
+          <Reveal
+            key={piece.id}
+            delay={i * 0.08}
+            className="w-[76vw] shrink-0 snap-start md:w-auto"
+          >
+            <Link
+              to="/drops/$slug"
+              params={{ slug: activeDrop.slug }}
+              data-cursor="VER"
+              className="group block"
+            >
+              <div className="relative aspect-[4/5] overflow-hidden bg-neutral-900">
+                <img
+                  src={piece.image}
+                  alt={`${piece.name} — ${piece.subtitle}`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                />
+                <span className="tech absolute left-3 top-3 bg-background/90 px-2 py-1 font-mono text-[0.65rem] font-bold text-foreground">
+                  {piece.code}
+                </span>
+                <span className="tech absolute bottom-3 left-3 whitespace-nowrap bg-foreground px-2 py-1 font-mono text-[0.65rem] font-bold text-background">
+                  EM BREVE
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 pt-4">
+                <h3 className="font-display text-2xl uppercase leading-tight text-foreground">
+                  {piece.name}
+                </h3>
+                <span className="tech shrink-0 font-mono text-[0.65rem] text-muted-foreground">
+                  {piece.weight}
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">{piece.subtitle.toLowerCase()}</p>
+            </Link>
+          </Reveal>
+        ))}
       </div>
     </section>
   );
@@ -169,7 +263,7 @@ const PORTALS = [
 
 export function Portals() {
   return (
-    <section id="universo" className="border-t border-border/40 px-5 py-16 md:px-8 md:py-28">
+    <section id="universo" className="px-5 py-16 md:px-8 md:py-28">
       <div className="mx-auto max-w-[1600px]">
         <span className="tech block font-mono text-xs text-muted-foreground">ALÉM DA ROUPA</span>
         <SplitReveal

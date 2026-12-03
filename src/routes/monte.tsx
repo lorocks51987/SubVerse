@@ -144,12 +144,12 @@ function MontePage() {
 
           <div className="pointer-events-none absolute inset-x-4 top-4 flex items-start justify-between md:inset-x-6 md:top-6">
             <div>
-              <span className="tech font-mono text-[0.6rem] text-muted-foreground">PROTÓTIPO</span>
+              <span className="tech font-mono text-[0.65rem] text-muted-foreground">PROTÓTIPO</span>
               <h1 className="display-lg mt-1 text-2xl text-foreground md:text-4xl">
                 Monte sua peça
               </h1>
             </div>
-            <span className="tech hidden font-mono text-[0.6rem] text-muted-foreground sm:block">
+            <span className="tech hidden font-mono text-[0.65rem] text-muted-foreground sm:block">
               ARRASTE PARA GIRAR
             </span>
           </div>
@@ -306,7 +306,7 @@ function MontePage() {
                                           className="h-3/5 w-3/5 object-contain"
                                         />
                                       )}
-                                      <span className="tech font-mono text-[0.55rem] text-muted-foreground">
+                                      <span className="tech font-mono text-[0.65rem] text-muted-foreground">
                                         {art.name}
                                       </span>
                                     </button>
@@ -375,7 +375,7 @@ function MontePage() {
           {/* ── RESUMO E PEDIDO ─────────────────────────────────────────── */}
           <div className="sticky bottom-0 border-t border-border/60 bg-background px-5 py-4 md:px-6">
             <div className="flex items-end justify-between">
-              <div className="tech space-y-0.5 font-mono text-[0.6rem] text-muted-foreground">
+              <div className="tech space-y-0.5 font-mono text-[0.65rem] text-muted-foreground">
                 <p>PEÇA BASE {formatBRL(BASE_PRICE)}</p>
                 {activePlacements.map((p) => (
                   <p key={p.id}>
@@ -384,7 +384,7 @@ function MontePage() {
                 ))}
               </div>
               <div className="text-right">
-                <span className="tech block font-mono text-[0.6rem] text-muted-foreground">
+                <span className="tech block font-mono text-[0.65rem] text-muted-foreground">
                   TOTAL ESTIMADO
                 </span>
                 <motion.span
@@ -421,7 +421,7 @@ function MontePage() {
                 IMAGEM
               </button>
             </div>
-            <p className="tech mt-2 font-mono text-[0.55rem] text-muted-foreground">
+            <p className="tech mt-2 font-mono text-[0.65rem] text-muted-foreground">
               A IMAGEM DA PEÇA É BAIXADA AO PEDIR — ENVIE NA CONVERSA. VALORES E ESTAMPAS
               PROVISÓRIOS.
             </p>
@@ -477,7 +477,7 @@ function SceneLoading() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3">
       <Ouroboros className="spin-slow h-12 w-12 text-foreground/70" />
-      <span className="tech font-mono text-[0.6rem] text-muted-foreground">CARREGANDO 3D</span>
+      <span className="tech font-mono text-[0.65rem] text-muted-foreground">CARREGANDO 3D</span>
     </div>
   );
 }

@@ -13,11 +13,8 @@ import {
   VelocityMarquee,
 } from "@/components/motion/primitives";
 import { EASE_EDITORIAL, useMediaQuery, useScrollProgress } from "@/components/motion/hooks";
-import { FinalCta, Lookbook, Portals } from "@/components/site/HomeSections";
-import { ProductDropShowcase } from "@/components/site/ProductDropShowcase";
+import { FinalCta, Lookbook, NextDrop, Portals } from "@/components/site/HomeSections";
 import { Reveal } from "@/components/site/Reveal";
-import { SizeGuideModal } from "@/components/site/SizeGuideModal";
-import { activeDrop } from "@/data/drops";
 import { currentProducts, type Product } from "@/data/products";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useSpring, useTransform, type MotionValue } from "motion/react";
@@ -53,9 +50,6 @@ const CHAPTERS = [
 ];
 
 function Home() {
-  const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
-  const pieces = activeDrop.pieces ?? [];
-
   return (
     <div className="concrete-surface">
       <ChapterNav chapters={CHAPTERS} />
@@ -66,55 +60,15 @@ function Home() {
 
       <Lookbook />
 
-      <Pinned
-        id="manifesto"
-        height="340vh"
-        mobileHeight="250vh"
-        className="border-t border-border/40"
-      >
+      <Pinned id="manifesto" height="240vh" mobileHeight="200vh">
         {(progress) => <ManifestoScene progress={progress} />}
       </Pinned>
 
-      <Pinned id="drop" height="260vh" mobileHeight="190vh">
+      <Pinned id="drop" height="200vh" mobileHeight="160vh">
         {(progress) => <DropScene progress={progress} />}
       </Pinned>
 
-      {/* Peças do próximo drop (Em breve) */}
-      <section className="border-t border-border/40 px-5 py-14 md:px-8 md:py-28">
-        <div className="mx-auto max-w-[1600px]">
-          <div className="flex flex-col justify-between gap-4 border-b border-border/40 pb-6 sm:flex-row sm:pb-8 sm:items-end">
-            <div>
-              <span className="tech inline-flex items-center gap-2 font-mono text-xs">
-                <span className="whitespace-nowrap bg-foreground px-2 py-0.5 font-bold text-background">
-                  EM BREVE
-                </span>
-                <span className="text-muted-foreground">PRÓXIMO DROP — CAPÍTULO I</span>
-              </span>
-              <SplitReveal
-                as="h2"
-                text="Peças do capítulo I"
-                className="display-lg mt-3 block text-4xl text-foreground sm:text-6xl"
-              />
-            </div>
-            <Link
-              to="/drops/$slug"
-              params={{ slug: "001" }}
-              data-cursor="LER"
-              className="tech link-underline font-mono text-xs font-bold text-foreground"
-            >
-              VER NARRATIVA DO DROP →
-            </Link>
-          </div>
-          <div className="mt-6 md:mt-14">
-            <ProductDropShowcase
-              pieces={pieces}
-              onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
-              dropName="DROP 001 — MOLDADOS"
-              comingSoon
-            />
-          </div>
-        </div>
-      </section>
+      <NextDrop />
 
       {/* Faixa invertida: momento de contraste */}
       <div className="bg-foreground py-5 text-background md:py-8 [&_img]:invert">
@@ -127,8 +81,6 @@ function Home() {
       <Portals />
 
       <FinalCta />
-
-      <SizeGuideModal isOpen={isSizeGuideOpen} onClose={() => setIsSizeGuideOpen(false)} />
     </div>
   );
 }
@@ -169,7 +121,7 @@ function Hero() {
   }, [reduce, mx, my]);
 
   return (
-    <section id="inicio" ref={ref} className="relative h-[220vh]">
+    <section id="inicio" ref={ref} className="relative h-[180vh]">
       <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-background px-5">
         {/* Brilho suave atrás da cobra */}
         <motion.div
@@ -265,7 +217,7 @@ function ProductsGallery() {
   return (
     <HorizontalScroll
       id="pecas"
-      className="border-t border-border/40 bg-background"
+      className="bg-background"
       header={(progress) => (
         <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-end justify-between gap-6 px-5 md:px-8">
           <div>
@@ -345,10 +297,10 @@ function GalleryCard({ product, index }: { product: Product; index: number }) {
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
         />
-        <span className="tech absolute left-3 top-3 bg-background/90 px-2 py-1 font-mono text-[0.6rem] font-bold text-foreground">
+        <span className="tech absolute left-3 top-3 bg-background/90 px-2 py-1 font-mono text-[0.65rem] font-bold text-foreground">
           0{index + 1}
         </span>
-        <span className="tech absolute bottom-3 right-3 bg-background/90 px-2 py-1 font-mono text-[0.6rem] text-muted-foreground">
+        <span className="tech absolute bottom-3 right-3 bg-background/90 px-2 py-1 font-mono text-[0.65rem] text-muted-foreground">
           {product.weight}
         </span>
       </div>

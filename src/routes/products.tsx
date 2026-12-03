@@ -219,10 +219,10 @@ function ProductCard({
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
         />
-        <span className="tech absolute left-3 top-3 bg-background/90 px-2 py-1 font-mono text-[0.6rem] font-bold text-foreground">
+        <span className="tech absolute left-3 top-3 bg-background/90 px-2 py-1 font-mono text-[0.65rem] font-bold text-foreground">
           PEÇA 0{index + 1}
         </span>
-        <span className="tech absolute bottom-3 right-3 bg-background/90 px-2 py-1 font-mono text-[0.6rem] text-muted-foreground">
+        <span className="tech absolute bottom-3 right-3 bg-background/90 px-2 py-1 font-mono text-[0.65rem] text-muted-foreground">
           {product.weight}
         </span>
       </motion.div>
@@ -364,7 +364,7 @@ function ProductPanel({
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               </AnimatePresence>
-              <span className="tech absolute bottom-3 left-3 bg-background/90 px-2 py-1 font-mono text-[0.6rem] text-foreground">
+              <span className="tech absolute bottom-3 left-3 bg-background/90 px-2 py-1 font-mono text-[0.65rem] text-foreground">
                 {product.images[imageIndex]?.label}
               </span>
             </div>
@@ -493,7 +493,7 @@ function ProductPanel({
                   </span>
                 </a>
               </Magnetic>
-              <p className="tech mt-3 text-center font-mono text-[0.6rem] text-muted-foreground">
+              <p className="tech mt-3 text-center font-mono text-[0.65rem] text-muted-foreground">
                 VOCÊ FINALIZA A COMPRA NO WHATSAPP — ENVIO PARA TODO O BRASIL
               </p>
             </motion.div>

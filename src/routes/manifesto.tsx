@@ -152,13 +152,13 @@ function Manifesto() {
                 {body}
               </p>
               <div className="mt-8 flex items-center justify-between border-t border-border/40 pt-4">
-                <span className="tech text-[0.6rem] text-muted-foreground font-mono">
+                <span className="tech text-[0.65rem] text-muted-foreground font-mono">
                   CICLO PERMANENTE
                 </span>
                 {title === "EVOLUIR" ? (
                   <OuroborosInfinity className="h-5 w-12 opacity-80" />
                 ) : (
-                  <span className="tech text-[0.6rem] text-foreground/60 font-mono">→</span>
+                  <span className="tech text-[0.65rem] text-foreground/60 font-mono">→</span>
                 )}
               </div>
             </div>

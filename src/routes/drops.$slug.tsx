@@ -265,7 +265,7 @@ function DropPage() {
                       alt={img.label}
                       className="h-full w-full object-cover grayscale"
                     />
-                    <span className="tech absolute bottom-0.5 right-0.5 bg-background/90 px-1 font-mono text-[0.55rem]">
+                    <span className="tech absolute bottom-0.5 right-0.5 bg-background/90 px-1 font-mono text-[0.65rem]">
                       0{idx + 1}
                     </span>
                   </button>

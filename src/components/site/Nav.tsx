@@ -131,7 +131,7 @@ export function Nav() {
                 <span className="tech text-muted-foreground text-[0.65rem] block">
                   SUBVERSE // SÃO PAULO // BR
                 </span>
-                <span className="tech text-foreground/80 text-[0.6rem] block mt-0.5">
+                <span className="tech text-foreground/80 text-[0.65rem] block mt-0.5">
                   PARA OS QUE NÃO SE ENCAIXAM
                 </span>
               </div>

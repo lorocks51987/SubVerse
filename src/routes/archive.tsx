@@ -149,7 +149,7 @@ function Archive() {
                     hovered.status === "ARCHIVED" ? "brightness-75" : ""
                   }`}
                 />
-                <span className="tech absolute bottom-3 left-3 bg-background/90 px-2 py-1 text-[0.6rem] font-mono text-foreground">
+                <span className="tech absolute bottom-3 left-3 bg-background/90 px-2 py-1 text-[0.65rem] font-mono text-foreground">
                   DROP {hovered.number} — {hovered.name}
                 </span>
               </motion.div>
@@ -226,7 +226,7 @@ function DropRow({
                 {drop.name}
               </h2>
               {isArchived && (
-                <span className="tech border border-border px-2 py-0.5 text-[0.6rem] text-muted-foreground/70">
+                <span className="tech border border-border px-2 py-0.5 text-[0.65rem] text-muted-foreground/70">
                   ENCERRADO
                 </span>
               )}
@@ -271,7 +271,7 @@ function DropRow({
             </span>
             <span className="flex items-center gap-3">
               <span
-                className={`tech text-[0.6rem] ${
+                className={`tech text-[0.65rem] ${
                   isArchived ? "text-muted-foreground/50" : "text-muted-foreground"
                 }`}
               >

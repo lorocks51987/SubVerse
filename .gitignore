@@ -36,3 +36,7 @@ dist-ssr
 
 # Arquivos-fonte de modelos 3D (pesados; o otimizado fica em public/models)
 modelos 3d/
+
+# Saída de build da Vercel (gerada no deploy) e config local do Claude
+.vercel/
+.claude/

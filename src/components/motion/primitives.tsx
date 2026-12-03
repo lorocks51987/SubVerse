@@ -462,7 +462,7 @@ export function ChapterNav({ chapters }: { chapters: { id: string; label: string
             className="group flex cursor-pointer items-center gap-3 text-foreground"
           >
             <span
-              className={`tech text-[0.6rem] tracking-[0.2em] transition-all duration-500 ${
+              className={`tech text-[0.65rem] tracking-[0.2em] transition-all duration-500 ${
                 isActive
                   ? "opacity-100"
                   : "translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-70"
@@ -470,7 +470,7 @@ export function ChapterNav({ chapters }: { chapters: { id: string; label: string
             >
               {c.label}
             </span>
-            <span className="tech w-5 text-right text-[0.6rem] opacity-60">0{i + 1}</span>
+            <span className="tech w-5 text-right text-[0.65rem] opacity-60">0{i + 1}</span>
             <span
               className={`block h-px bg-foreground transition-all duration-500 ${isActive ? "w-10" : "w-4 opacity-40"}`}
             />
