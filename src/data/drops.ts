@@ -1,6 +1,6 @@
-import heroEditorial from "@/assets/hero-editorial.jpg";
-import artifactFront from "@/assets/artifact-front.jpg";
-import artifactDetail from "@/assets/artifact-detail.jpg";
+import heroEditorial from "@/assets/hero-editorial.webp";
+import artifactFront from "@/assets/artifact-front.webp";
+import artifactDetail from "@/assets/artifact-detail.webp";
 
 export type PieceImage = {
   src: string;

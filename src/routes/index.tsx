@@ -1,5 +1,5 @@
 import { useReducedMotionSafe } from "@/components/motion/reducedMotion";
-import heroEditorial from "@/assets/hero-editorial.jpg";
+import heroEditorial from "@/assets/hero-editorial.webp";
 import { Ouroboros } from "@/components/Ouroboros";
 import { GlitchDecryptText } from "@/components/reactbits/GlitchDecryptText";
 import {

@@ -1,18 +1,18 @@
 // CURRENT COMMERCE — Produtos comerciais atuais da SubVerse para geração de caixa
 // NÃO misturar com os Drops conceituais (Camada 3).
 
-import img1 from "@/assets/products/current/1d040f67-cabf-46cc-86e2-a4feba5d7d46.jpeg";
-import img2 from "@/assets/products/current/34ebb047-9b96-46aa-bc21-71ee16acb684.jpeg";
-import img3 from "@/assets/products/current/4333ea2d-b2c0-403b-b025-2e6b6b2065dc.jpeg";
-import img4 from "@/assets/products/current/45782495-a474-4e9e-a85a-0535a4da007a.jpeg";
-import img5 from "@/assets/products/current/52f5dccc-8ade-4096-8417-9ee499709154.jpeg";
-import img6 from "@/assets/products/current/54f2719d-db7a-4690-ab58-e6fbaf5a027e.jpeg";
-import img7 from "@/assets/products/current/59aceca9-b33d-40e9-a2ff-de3b3917c885.jpeg";
-import img8 from "@/assets/products/current/6516c286-5dfa-4c85-b0ce-dcc9bfa685df.jpeg";
-import img9 from "@/assets/products/current/69308469-4b79-406f-866a-7ff31ad073a3.jpeg";
-import img10 from "@/assets/products/current/7b83d7ea-bd60-4d98-a431-dc9d8ffa418b.jpeg";
-import img11 from "@/assets/products/current/842b794c-a061-4ee7-89b3-69e90eaf23d2.jpeg";
-import img12 from "@/assets/products/current/8f8401c0-9d8e-441e-ac58-cb6258f51395.jpeg";
+import img1 from "@/assets/products/current/1d040f67-cabf-46cc-86e2-a4feba5d7d46.webp";
+import img2 from "@/assets/products/current/34ebb047-9b96-46aa-bc21-71ee16acb684.webp";
+import img3 from "@/assets/products/current/4333ea2d-b2c0-403b-b025-2e6b6b2065dc.webp";
+import img4 from "@/assets/products/current/45782495-a474-4e9e-a85a-0535a4da007a.webp";
+import img5 from "@/assets/products/current/52f5dccc-8ade-4096-8417-9ee499709154.webp";
+import img6 from "@/assets/products/current/54f2719d-db7a-4690-ab58-e6fbaf5a027e.webp";
+import img7 from "@/assets/products/current/59aceca9-b33d-40e9-a2ff-de3b3917c885.webp";
+import img8 from "@/assets/products/current/6516c286-5dfa-4c85-b0ce-dcc9bfa685df.webp";
+import img9 from "@/assets/products/current/69308469-4b79-406f-866a-7ff31ad073a3.webp";
+import img10 from "@/assets/products/current/7b83d7ea-bd60-4d98-a431-dc9d8ffa418b.webp";
+import img11 from "@/assets/products/current/842b794c-a061-4ee7-89b3-69e90eaf23d2.webp";
+import img12 from "@/assets/products/current/8f8401c0-9d8e-441e-ac58-cb6258f51395.webp";
 
 export type Product = {
   id: string;
