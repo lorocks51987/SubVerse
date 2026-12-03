@@ -112,7 +112,7 @@ Fonte no código: `src/data/customizer.ts`
 | Frente centro | Frente | + R$ 30,00 |
 | Costas | Costas | + R$ 35,00 |
 | Nuca | Costas | + R$ 10,00 |
-| Manga | Lateral | + R$ 12,00 |
+| Manga | Lateral, no meio da manga (área máx. 8 × 5 cm) | + R$ 12,00 |
 
 **RN-6.1** Preço = peça base + soma dos locais estampados. É **estimado**; o valor final é confirmado na conversa.
 **RN-6.2** Tamanho da estampa ajustável de 60% a 130% do tamanho base do local (limites reais dependem da área de impressão).

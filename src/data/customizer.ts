@@ -35,8 +35,10 @@ export type Placement = {
   side: "front" | "back" | "sleeve";
   /** Centro da estampa no modelo (unidades da cena). */
   position: [number, number];
-  /** Tamanho base (largura) da estampa. */
+  /** Tamanho base (largura máxima) da estampa. */
   size: number;
+  /** Altura máxima: a arte cabe na caixa size × maxHeight (ex.: manga 8×5 cm). */
+  maxHeight?: number;
   /** Rotação no plano (graus) — ex.: manga inclinada. */
   angle?: number;
   price: number;
@@ -59,9 +61,10 @@ export const PLACEMENTS: Placement[] = [
     id: "manga",
     name: "Manga",
     side: "sleeve",
-    // Centro da face externa da manga (ela pende quase reta ao lado do corpo)
-    position: [0.8, 0.48],
-    size: 0.13,
+    // No meio da manga (vista de perfil), meio do comprimento; área 8×5 cm
+    position: [1.08, 0.43],
+    size: 0.2,
+    maxHeight: 0.125,
     angle: 0,
     price: 12,
   },

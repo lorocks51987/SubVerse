@@ -100,7 +100,11 @@ function createWordmarkTexture() {
 
 /* ───────────────────────────────── decals ────────────────────────────────── */
 
-/** Ângulo (rad) de onde se vê a face externa da manga: câmera e raio da estampa. */
+/**
+ * Ângulo (rad) de onde se vê a manga: câmera e raio da estampa. O modelo tem
+ * a manga aberta (~42°); deste ângulo ela aparece "pendurada", como numa foto
+ * de perfil, e a estampa fica no meio do que se vê dela.
+ */
 const SLEEVE_AZIMUTH = 1.2;
 const raycaster = new THREE.Raycaster();
 
@@ -137,7 +141,8 @@ function surfaceTransform(target: THREE.Mesh, p: Placement, art: PrintArt, scale
     ),
   );
 
-  const w = p.size * scale;
+  // Cabe na caixa size × maxHeight (arte alta fica limitada pela altura)
+  const w = Math.min(p.size, (p.maxHeight ?? Infinity) / art.aspect) * scale;
   return {
     position: hit.point,
     rotation: new THREE.Euler().setFromQuaternion(q),
@@ -253,6 +258,10 @@ const AZIMUTH: Record<Placement["side"], number> = {
   sleeve: SLEEVE_AZIMUTH,
 };
 
+function frame(c: CameraControlsImpl, side: Placement["side"], smooth: boolean) {
+  void c.rotateTo(AZIMUTH[side], Math.PI / 2, smooth);
+}
+
 function Rig({ focus }: { focus: { side: Placement["side"]; nonce: number } | null }) {
   const controls = useRef<CameraControlsImpl>(null);
   const [idle, setIdle] = useState(true);
@@ -272,7 +281,7 @@ function Rig({ focus }: { focus: { side: Placement["side"]; nonce: number } | nu
   useEffect(() => {
     if (!focus || !controls.current) return;
     setIdle(false);
-    void controls.current.rotateTo(AZIMUTH[focus.side], Math.PI / 2, true);
+    frame(controls.current, focus.side, true);
   }, [focus]);
 
   // Giro lento até a pessoa interagir
@@ -332,7 +341,7 @@ function StaticRig({ focus }: { focus: { side: Placement["side"]; nonce: number 
   useFitDistance(controls);
   useEffect(() => {
     if (!focus || !controls.current) return;
-    void controls.current.rotateTo(AZIMUTH[focus.side], Math.PI / 2, false);
+    frame(controls.current, focus.side, false);
   }, [focus]);
   return <CameraControls ref={controls} makeDefault minDistance={3.2} maxDistance={7} />;
 }
